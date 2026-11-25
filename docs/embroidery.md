@@ -88,8 +88,9 @@ carries nothing about you or your designs) and, when one is newer, the Home scre
 version. A release candidate (a test release, such as 0.14.0-rc.1) is offered only to someone
 running one; drafts and the unsigned Latest build never are. **Help › Check for Updates** asks at
 once and says in the status bar what it found; **Help › Check for Updates Automatically** turns the
-daily check off (`ui.checkForUpdates {automatic?}`). The web app is always the newest and doesn't
-ask.
+daily check off. **Help › Stay Offline (No Update Checks)**, or setting the `DO_NOT_TRACK`
+environment variable to `1`, stops both: nothing is asked, and a check by hand says it is off
+(`ui.checkForUpdates {automatic?, offline?}`). The web app is always the newest and doesn't ask.
 
 1. Draw shapes, place a logo, or type text.
 2. Select them and choose **Embroidery › Create › Convert Artwork to Embroidery**. Filled areas become
