@@ -82,3 +82,4 @@
 - 2026-12-20 nightly sweep: no reports to triage; fmt + clippy clean on main; cargo audit flags serde_json 1.0.154 (filed #335; Dependabot #329 fixes it). Fix PR for #302.
 - Fix #302: the scorecard builds at most `MAX_DENSITY_CELLS` (50M) density cells across all colour regions; regions past it are counted in `density.regionsSkipped`.
 - 2026-12-22, issue 163: a fill or satin whose underlay settings match no preset now shows none selected in the picker (it showed the first preset, which then could not be picked); presets documented in `docs/embroidery.md`. Not done: translations of the preset labels and notes.
+- 2026-12-23, issue 164: documented the Check Design outline-gap finding (`docs/embroidery.md`, spec row SQ-09); its 0.4 and 2.5 mm limits are fixed, not Check settings. Not done: one-click fix, settings for the limits.
