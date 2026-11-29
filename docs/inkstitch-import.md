@@ -34,10 +34,7 @@ Slices: S2 import report, S3 missing mappings, S4 File menu item and docs, S5 ex
 | `skip_last` | Leave out the last stitch of each row | none | missing | S3 |
 | `flip` | Reverse the row direction | Fill angle plus 180 | missing | S3 |
 | `underpath` | Travel underneath the fill between sections | Travel under fill | missing | S3 |
-| `fill_underlay` with `fill_start`/`fill_end` commands | Where the fill begins and ends | Fill start point | missing | S3 |
-| `start_at_nearest_point`, `end_at_nearest_point` | Choose start and end by proximity | none | cannot support (no matching setting) | |
 | `underlay_underpath`, `running_stitch_length_mm` (fill) | Travel stitch length inside fills | Fill travel | missing | S3 |
-| `fill_color`/auto-fill tools (`fill-tools`) | Helpers for guided and auto fills | Fill direction handles | partly | S3 |
 
 ## Satin (`satin_column`, `stroke_method` satin, zigzag)
 
