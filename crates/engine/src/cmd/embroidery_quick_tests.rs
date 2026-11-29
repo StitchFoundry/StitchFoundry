@@ -95,6 +95,23 @@ fn resize_locks_the_aspect_keeps_the_density_and_warns() {
     assert!(s.execute("embroidery.quick.resize", &json!({})).is_err());
 }
 
+/// #290: a satin column can't get narrower than its minimum width, so with the lock on the
+/// size is corrected by the longer side; correcting by the width shrank the length far too much.
+#[test]
+fn resize_of_a_narrow_column_follows_its_length() {
+    let mut s = Session::new();
+    s.execute("embroidery.hoop.saveCustom", &json!({"name": "Quick", "width": 200, "height": 200})).unwrap();
+    s.execute("embroidery.newDesign", &json!({"hoop": "Quick"})).unwrap();
+    s.execute("path.create", &json!({"d": "M100 0 L100 283"})).unwrap();
+    s.execute("embroidery.set", &json!({"type": "satin"})).unwrap();
+    s.execute("embroidery.setParams", &json!({"params": {"width": 6.0}})).unwrap();
+    s.execute("select.none", &json!({})).unwrap();
+    let (_, h0) = size(&mut s);
+    let r = s.execute("embroidery.quick.resize", &json!({"percent": 10})).unwrap();
+    let h = r["height"].as_f64().unwrap();
+    assert!((h / (h0 * 0.1) - 1.0).abs() < 0.05, "asked for {} mm, got {h} mm", h0 * 0.1);
+}
+
 #[test]
 fn a_selection_turns_as_one_group_and_the_rest_stays() {
     let mut s = design();
