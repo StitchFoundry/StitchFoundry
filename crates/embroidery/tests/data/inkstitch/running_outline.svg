@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original test data written for StitchFoundry (MIT OR Apache-2.0); not taken from Ink/Stitch. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkstitch="http://inkstitch.org/namespace" width="60mm" height="40mm" viewBox="0 0 60 40">
+  <path id="outline" d="M 10 8 H 50 V 32 H 10 Z" style="fill:none;stroke:#aa2222;stroke-width:0.3;stroke-dasharray:1,0.5" inkstitch:stroke_method="running_stitch" inkstitch:running_stitch_length_mm="2.5" inkstitch:repeats="1"/>
+</svg>
