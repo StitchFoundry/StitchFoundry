@@ -75,3 +75,5 @@
 - Fix #274: fidelity rasters refuse pixels finer than 0.01 mm, discs are spaced at half the thread radius, and `render_like` stops after 200M pixel visits with an error.
 - 2026-11-28 nightly sweep: no reports to triage; no new findings filed. Fix PR for #280.
 - Fix #280: the command sweep fuzzes `dir` params with a temp path (`is_path_key`) and fails if it writes into the crate folder, so `junk/` and `#zzzzzz/` are no longer created.
+- 2026-11-29 nightly sweep: no reports to triage; fmt, clippy and workspace tests green on main (106 suites); cargo audit: no vulnerabilities (7 unmaintained). Filed #290.
+- Fix #290: `embroidery.quick.resize` with the lock on corrects by the design's longer side, so 10% of a narrow satin column is 10% long instead of 4.3%.
