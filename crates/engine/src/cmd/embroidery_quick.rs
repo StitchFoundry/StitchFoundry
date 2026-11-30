@@ -190,8 +190,14 @@ fn resize(s: &mut Session, p: &Value) -> Result<Value> {
             if (cx - 1.0).abs() < 0.005 && (cy - 1.0).abs() < 0.005 {
                 break;
             }
-            let c = if locked { cx } else { cy };
-            s.execute("object.scale", &json!({ "sx": cx * 100.0, "sy": c * 100.0 }))?;
+            // locked: follow the longer side, which the art sets (a satin column's width can't go
+            // below its minimum, and chasing it shrank the length far too much, #290)
+            let (sx, sy) = match locked {
+                true if h0 > w0 => (cy, cy),
+                true => (cx, cx),
+                false => (cx, cy),
+            };
+            s.execute("object.scale", &json!({ "sx": sx * 100.0, "sy": sy * 100.0 }))?;
         }
         Ok(())
     })?;
