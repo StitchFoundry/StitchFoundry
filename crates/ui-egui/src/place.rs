@@ -513,6 +513,8 @@ pub fn drain(app: &mut VectorcraftApp) {
         app.services.place_inbox.as_ref().map(|q| std::mem::take(&mut *q.lock().unwrap_or_else(|e| e.into_inner()))).unwrap_or_default();
     // photos picked for Check My Sew-out
     let arrived = crate::embroidery::sewout::take_arrivals(app, arrived);
+    // a picture chosen in Make a Design
+    let arrived = crate::guide::take_arrivals(app, arrived);
     let mut picked = vec![];
     for a in arrived {
         match a.drop {

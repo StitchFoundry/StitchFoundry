@@ -899,3 +899,34 @@ fn make_a_design_words_step_sets_two_centred_lines_in_the_chosen_font() {
     assert!((b.center().x - page.center().x).abs() < 1.0 && (b.center().y - page.center().y).abs() < 1.0, "{b:?} in {page:?}");
     assert!(b.width() <= page.width() && b.height() <= page.height(), "{b:?} in {page:?}");
 }
+
+/// Web (#306): Make a Design > A picture starts the browser's picker, and the picture it hands in
+/// as bytes makes the design; a file that is no picture says so on the step instead of doing nothing.
+#[test]
+fn guide_picture_arrives_as_bytes_from_the_browsers_picker() {
+    use crate::guide::Step;
+    use crate::place::PlaceArrival;
+    let mut png = vec![];
+    let img = image::RgbaImage::from_fn(60, 60, |x, _| if x < 30 { image::Rgba([220, 20, 20, 255]) } else { image::Rgba([20, 20, 220, 255]) });
+    img.write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).unwrap();
+    let mut app = VectorcraftApp::new(vectorcraft_engine::Session::new(), crate::Services::default());
+    (app.guide.what, app.guide.step) = (Some("picture"), Step::Details);
+    app.guide.picture_border = false;
+    // nothing was asked for: the arrival goes on to Place untouched
+    let rest = crate::guide::take_arrivals(&mut app, vec![PlaceArrival { name: "a.png".into(), bytes: png.clone(), drop: None }]);
+    assert_eq!(rest.len(), 1);
+    assert_eq!(app.guide.step, Step::Details);
+    // not a picture: a plain message, and the step stays
+    app.guide.waiting_picture = true;
+    let rest = crate::guide::take_arrivals(&mut app, vec![PlaceArrival { name: "notes.txt".into(), bytes: b"hello".to_vec(), drop: None }]);
+    assert!(rest.is_empty());
+    assert!(!app.guide.waiting_picture);
+    assert!(app.guide.error.as_deref().is_some_and(|e| e.contains("notes.txt")), "{:?}", app.guide.error);
+    assert_eq!(app.guide.step, Step::Details);
+    // a picture: the design is made and the guide moves on
+    app.guide.waiting_picture = true;
+    let rest = crate::guide::take_arrivals(&mut app, vec![PlaceArrival { name: "blocks.png".into(), bytes: png, drop: None }]);
+    assert!(rest.is_empty());
+    assert_eq!(app.guide.step, Step::Fabric, "{:?}", app.guide.error);
+    assert_eq!(app.guide.picture.as_deref(), Some("blocks.png"));
+}
