@@ -121,7 +121,20 @@ fn make_design(s: &mut Session, p: &Value) -> Result<Value> {
             } else {
                 s.execute("embroidery.autoDigitize", &json!({ "colors": colors.unwrap_or(6), "size": size, "keepImage": false, "border": border }))?
             };
-            vec![r["id"].clone()]
+            // the picture was placed wherever file.place put it: bring the design to the middle
+            // of the page, where the hoop is
+            let id = r["id"].clone();
+            let centre = id.as_u64().and_then(|n| {
+                let st = s.doc().ok()?;
+                let b = st.doc.node(vectorcraft_doc::NodeId(n))?.geometric_bounds()?;
+                let page = st.doc.artboards.first()?.rect.center();
+                Some((page.x - b.center().x, page.y - b.center().y))
+            });
+            if let Some((dx, dy)) = centre.filter(|(dx, dy)| dx.is_finite() && dy.is_finite()) {
+                s.execute("select.set", &json!({ "ids": [id.clone()] }))?;
+                s.execute("object.move", &json!({ "dx": dx, "dy": dy }))?;
+            }
+            vec![id]
         }
         "ith" => {
             let mut q = json!({ "project": p.get("project").cloned().unwrap_or(Value::Null) });
@@ -205,6 +218,28 @@ mod tests {
         let r = s.execute("embroidery.makeDesign", &json!({"what": "words", "text": "Al", "height": 25})).unwrap();
         assert!(r.get("madeSmaller").is_none(), "{r}");
         assert!((r["heightMm"].as_f64().unwrap() - 25.0).abs() < 6.0, "{r}");
+    }
+
+    /// #314: a picture, a word and a shape made by Make a Design sit inside the page, centred on it
+    /// (where the hoop is).
+    #[test]
+    fn made_designs_are_centred_on_the_page() {
+        for q in [
+            json!({"what": "picture", "name": "blocks.png", "dataBase64": png_base64(), "colors": 3}),
+            json!({"what": "words", "text": "Grace", "height": 20}),
+            json!({"what": "shape", "shape": "Star"}),
+        ] {
+            let mut s = Session::new();
+            s.execute("embroidery.myMachine.set", &json!({"machine": null})).unwrap();
+            let r = s.execute("embroidery.makeDesign", &q).unwrap();
+            let st = s.doc().unwrap();
+            let page = st.doc.artboards[0].rect;
+            let id = vectorcraft_doc::NodeId(r["ids"][0].as_u64().unwrap());
+            let b = st.doc.node(id).unwrap().geometric_bounds().unwrap();
+            assert!(b.x0 >= page.x0 - 0.5 && b.y0 >= page.y0 - 0.5 && b.x1 <= page.x1 + 0.5 && b.y1 <= page.y1 + 0.5, "{q}: {b:?} in {page:?}");
+            let (c, m) = (b.center(), page.center());
+            assert!((c.x - m.x).abs() < 1.0 && (c.y - m.y).abs() < 1.0, "{q}: {c:?} vs {m:?}");
+        }
     }
 
     /// E3: each kind of design the guide offers is made in one step, ready to sew in the hoop.
