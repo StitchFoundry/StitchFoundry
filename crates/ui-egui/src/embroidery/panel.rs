@@ -3585,6 +3585,15 @@ fn thread_row(app: &mut VectorcraftApp, ui: &mut Ui, e: &Embroidery) {
     });
 }
 
+/// One "label  value" line of the Design section. The value follows the label and wraps onto the
+/// next line when the panel is narrow, so it is never pushed past the panel edge.
+fn stat_row(ui: &mut Ui, k: &str, v: &str, dim: Color32) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(egui::RichText::new(k).color(dim));
+        ui.label(v);
+    });
+}
+
 fn design_section(app: &mut VectorcraftApp, ui: &mut Ui, t: &Tokens) {
     section_header(ui, tl!("Design"));
     let info = app.run("embroidery.info", json!({})).unwrap_or(Value::Null);
@@ -3592,12 +3601,7 @@ fn design_section(app: &mut VectorcraftApp, ui: &mut Ui, t: &Tokens) {
     if stitches > 0 {
         let w = info["widthMm"].as_f64().unwrap_or(0.0);
         let h = info["heightMm"].as_f64().unwrap_or(0.0);
-        let row = |ui: &mut Ui, k: &str, v: String| {
-            ui.horizontal(|ui| {
-                ui.label(egui::RichText::new(k).color(t.text_dim));
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.label(v));
-            });
-        };
+        let row = |ui: &mut Ui, k: &str, v: String| stat_row(ui, k, &v, t.text_dim);
         row(ui, tl!("Stitches"), stitches.to_string());
         row(ui, tl!("Size"), format!("{w:.1} × {h:.1} mm ({:.2} × {:.2} in)", w / 25.4, h / 25.4));
         row(ui, tl!("Colors"), info["colors"].as_array().map_or(0, Vec::len).to_string());
@@ -4231,5 +4235,25 @@ mod hoop_choice_tests {
             {"name": "A", "owned": true}, {"name": "B", "owned": false}, {"name": "C", "owned": false}]});
         assert_eq!(hoop_choices(&info, false), ["A", "C"]);
         assert_eq!(hoop_choices(&info, true), ["A", "B", "C"]);
+    }
+}
+
+#[cfg(test)]
+mod stat_row_tests {
+    use super::*;
+
+    #[test]
+    fn values_stay_inside_a_narrow_panel() {
+        let ctx = egui::Context::default();
+        let mut input = egui::RawInput::default();
+        input.screen_rect = Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(160.0, 400.0)));
+        let mut right = 0.0_f32;
+        let _ = ctx.run_ui(input, |ui| {
+            ui.set_max_width(160.0);
+            stat_row(ui, "Size", "50.2 × 45.9 mm (1.98 × 1.81 in)", Color32::GRAY);
+            stat_row(ui, "Stitches", "12345", Color32::GRAY);
+            right = ui.min_rect().right();
+        });
+        assert!(right <= 160.5, "rows reach {right}, past the 160 px panel");
     }
 }
