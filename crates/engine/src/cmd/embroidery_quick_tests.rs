@@ -95,6 +95,20 @@ fn resize_locks_the_aspect_keeps_the_density_and_warns() {
     assert!(s.execute("embroidery.quick.resize", &json!({})).is_err());
 }
 
+/// #316: unlocked, a one-axis resize said "+0%"; the message names both axes.
+#[test]
+fn resize_message_reports_both_axes() {
+    let mut s = design();
+    let (w0, h0) = size(&mut s);
+    let r = s.execute("embroidery.quick.resize", &json!({"height": h0 * 1.5, "lock": false})).unwrap();
+    let m = r["warning"].as_str().unwrap();
+    assert!(m.contains("wider by 0%") && m.contains("taller by 50%"), "{m}");
+    s.execute("edit.undo", &json!({})).unwrap();
+    let r = s.execute("embroidery.quick.resize", &json!({"width": w0 * 0.5, "lock": false})).unwrap();
+    let m = r["warning"].as_str().unwrap();
+    assert!(m.contains("narrower by 50%") && m.contains("taller by 0%"), "{m}");
+}
+
 /// #290: a satin column can't get narrower than its minimum width, so with the lock on the
 /// size is corrected by the longer side; correcting by the width shrank the length far too much.
 #[test]

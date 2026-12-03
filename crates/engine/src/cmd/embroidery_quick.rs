@@ -152,6 +152,13 @@ fn flip(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(report(s, json!({})))
 }
 
+/// What a resize did on each axis, e.g. "wider by 0%, taller by 1403%" (negative: "narrower", "shorter").
+fn resize_summary(px: f64, py: f64) -> String {
+    let (dx, dy) = (px - 100.0, py - 100.0);
+    let (wx, wy) = (if dx < 0.0 { "narrower" } else { "wider" }, if dy < 0.0 { "shorter" } else { "taller" });
+    format!("{wx} by {:.0}%, {wy} by {:.0}%", dx.abs(), dy.abs())
+}
+
 fn resize(s: &mut Session, p: &Value) -> Result<Value> {
     const CMD: &str = "embroidery.quick.resize";
     let num = |k: &str| -> Result<Option<f64>> {
@@ -203,10 +210,9 @@ fn resize(s: &mut Session, p: &Value) -> Result<Value> {
     })?;
     recentre(s)?;
     let warn = (px - 100.0).abs() > WARN_PERCENT || (py - 100.0).abs() > WARN_PERCENT;
-    let mut out = json!({ "percent": px, "locked": locked });
+    let mut out = json!({ "percent": px, "percentY": py, "locked": locked });
     if warn {
-        out["warning"] =
-            json!(format!("resized by {:+.0}%: past ±{WARN_PERCENT:.0}% the stitching may look different; check the result", px - 100.0));
+        out["warning"] = json!(format!("{}: past ±{WARN_PERCENT:.0}% the stitching may look different; check the result", resize_summary(px, py)));
     }
     Ok(report(s, out))
 }
