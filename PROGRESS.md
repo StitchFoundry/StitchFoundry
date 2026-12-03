@@ -77,3 +77,5 @@
 - Fix #280: the command sweep fuzzes `dir` params with a temp path (`is_path_key`) and fails if it writes into the crate folder, so `junk/` and `#zzzzzz/` are no longer created.
 - 2026-11-29 nightly sweep: no reports to triage; fmt, clippy and workspace tests green on main (106 suites); cargo audit: no vulnerabilities (7 unmaintained). Filed #290.
 - Fix #290: `embroidery.quick.resize` with the lock on corrects by the design's longer side, so 10% of a narrow satin column is 10% long instead of 4.3%.
+- 2026-11-30 nightly sweep: no reports to triage; fmt, clippy and workspace tests green on main (107 suites); cargo audit flagged curve25519-dalek 5.0.0 (filed #301, 7 unmaintained). Filed #302 (scorecard density grid has no total work cap).
+- Fix #301: Cargo.lock moves curve25519-dalek from 5.0.0 to 5.1.0 (RUSTSEC-2026-0620); `cargo audit -D yanked` passes.
