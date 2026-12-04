@@ -7,6 +7,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>StitchFoundry: embroidery digitizing</title>
   <meta name="description" content="Open-source machine-embroidery digitizing for Mac, Windows, Linux and the web: turn shapes, words and photos into stitches and save the file your machine reads.">
+  <link rel="canonical" href="https://stitchfoundry.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="StitchFoundry">
+  <meta property="og:url" content="https://stitchfoundry.app/">
+  <meta property="og:title" content="StitchFoundry: free embroidery digitizing">
+  <meta property="og:description" content="Turn a picture, words or shapes into stitches and save the file your machine reads (PES, JEF, VP3, EXP and more). Free and open source.">
+  <meta property="og:image" content="https://stitchfoundry.app/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A picture of a little bus next to the stitch preview StitchFoundry makes from it">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="StitchFoundry: free embroidery digitizing">
+  <meta name="twitter:description" content="Turn a picture, words or shapes into stitches and save the file your machine reads. Free and open source.">
+  <meta name="twitter:image" content="https://stitchfoundry.app/social-card.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,6 +28,7 @@
   <header>
     <nav>
       <a class="brand" href="index.html">StitchFoundry</a>
+      <a href="#how">How it works</a>
       <a href="#features">Features</a>
       <a href="#machines">Machines</a>
       <a href="#faq">Questions</a>
@@ -23,13 +38,27 @@
   </header>
   <main>
     <section class="hero">
-      <h1>Turn your ideas into embroidery.</h1>
-      <p>StitchFoundry makes machine-embroidery designs from words, shapes and photos, and saves the
-        file your machine reads. It's free, open source, and runs on Mac, Windows, Linux and in your
-        browser.</p>
+      <h1>Turn a picture into stitches.</h1>
+      <p>StitchFoundry makes machine-embroidery designs from pictures, words and shapes, and saves
+        the file your machine reads (PES, JEF, VP3, EXP and more). Free, open source, and it runs in
+        your browser or on Mac, Windows and Linux.</p>
       <div class="buttons">
-        <a class="button primary" href="download.html">Download free</a>
-        <a class="button" href="https://stitchfoundry.github.io/StitchFoundry/">Try it in your browser</a>
+        <a class="button primary" href="https://stitchfoundry.github.io/StitchFoundry/">Try it in your browser</a>
+        <a class="button" href="download.html">Download for Mac, Windows or Linux</a>
+      </div>
+      <!-- The pair: the original macaw artwork (assets/starter-pack/svg/macaw.svg) and the stitch
+           preview StitchFoundry draws from it (assets/starter-pack/preview/macaw.webp). It is the
+           app's preview, not a photo of a stitched-out sample. -->
+      <div class="before-after">
+        <figure>
+          <img src="../assets/starter-pack/svg/macaw.svg" alt="The original picture: a flat-colour illustration of a red, blue and yellow macaw on a branch" width="400" height="400">
+          <figcaption><b>Your picture</b></figcaption>
+        </figure>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+        <figure>
+          <img src="../assets/starter-pack/preview/macaw.webp" alt="The stitch preview StitchFoundry makes from it: the same macaw filled with rows of red, blue, yellow and brown thread" width="520" height="548">
+          <figcaption><b>The stitches</b>, as the app draws them</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -40,6 +69,22 @@
     <div class="shot">
       <img src="../docs/images/stitchfoundry-home.png" alt="The StitchFoundry Home screen: start a design for your hoop, try a sample, follow the first steps">
     </div>
+
+    <h2 id="who">Who it's for</h2>
+    <p class="lede">People with an embroidery machine who want to make their own designs instead of
+      buying them. Small businesses that personalize towels, caps and team shirts. Anyone who is
+      curious how a picture becomes thread, and wants to watch it happen.</p>
+
+    <h2 id="how">How it works</h2>
+    <ol class="steps">
+      <li><b>Pick</b> a picture, some words or a shape, and your hoop.</li>
+      <li><b>Check</b> the stitch preview and the sewing time, and change the thread colours.</li>
+      <li><b>Save</b> in your machine's format, straight onto its USB stick.</li>
+    </ol>
+
+    <h2 id="cost">What it costs</h2>
+    <p class="lede">StitchFoundry is free and open source. Only the optional AI help uses paid
+      credits (or your own key).</p>
 
     <h2 id="features">Everything from the first stitch to the machine</h2>
     <p class="lede">Start with the step-by-step guide, or draw and digitize by hand when you want full
@@ -101,6 +146,10 @@
     </table>
     <p class="lede">Got an older machine that takes memory cards? StitchFoundry saves the right file
       for your card writer box's own software.</p>
+
+    <h2 id="more">All Foundry apps</h2>
+    <p class="lede"><a href="https://makerfoundry.app">MakerFoundry</a>: share and sell embroidery and
+      laser-cut designs.</p>
 
     <h2 id="faq">Questions</h2>
     <details><summary>Is it really free?</summary><p>Yes. StitchFoundry is open source (MIT or
