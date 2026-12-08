@@ -73,6 +73,8 @@
 - Fix #262: Cargo.lock moves wasmi (and wasmi_core, wasmi_collections, wasmi_ir) from the yanked 2.0.2 to 2.0.3 (`cargo audit -D yanked` passes).
 - 2026-11-27 nightly sweep: no reports to triage; fix PR for #274; sweep test found writing `junk/` and `#zzzzzz/` folders into the source tree (filed #280); fmt, clippy, workspace tests green; cargo audit: no vulnerabilities (7 unmaintained).
 - Fix #274: fidelity rasters refuse pixels finer than 0.01 mm, discs are spaced at half the thread radius, and `render_like` stops after 200M pixel visits with an error.
+- Issue 127 (slice 4): `qa_hoops_persist` (hoop and overlay settings survive a preferences reload) is now run by `cargo xtask qa-hoops` and the `ci` fast step, and listed in the report. Still to do: visual regression baselines, overlay paint order, resize/units/zoom checks.
+- 2026-11-28 nightly maintenance: none (queue run on #127).
 - 2026-11-28 nightly sweep: no reports to triage; no new findings filed. Fix PR for #280.
 - Fix #280: the command sweep fuzzes `dir` params with a temp path (`is_path_key`) and fails if it writes into the crate folder, so `junk/` and `#zzzzzz/` are no longer created.
 - 2026-11-29 nightly sweep: no reports to triage; fmt, clippy and workspace tests green on main (106 suites); cargo audit: no vulnerabilities (7 unmaintained). Filed #290.
