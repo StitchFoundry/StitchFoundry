@@ -70,6 +70,8 @@ pub struct GuideState {
     pub shape: Option<&'static str>,
     pub sample: Option<String>,
     pub picture: Option<String>,
+    /// Web: the browser's picker is open for the picture; it arrives through [`take_arrivals`].
+    pub waiting_picture: bool,
     /// A photo's subject cut out of its background before it is digitized.
     pub remove_background: bool,
     /// A border round the picture's stitches (a sticker's or patch's white band and edge).
@@ -124,6 +126,7 @@ impl Default for GuideState {
             shape: None,
             sample: None,
             picture: None,
+            waiting_picture: false,
             remove_background: true,
             picture_border: false,
             project: None,
@@ -445,7 +448,18 @@ fn details(app: &mut VectorcraftApp, ui: &mut Ui, t: &Tokens) {
             ui.checkbox(&mut app.guide.remove_background, tl!("Remove Background"));
             ui.checkbox(&mut app.guide.picture_border, tl!("Add a white border round it, like a sticker or patch"));
             if crate::widgets::primary_button(ui, tl!("Choose a Picture…")).clicked() {
+                if let Some(start) = app.services.place_async.as_mut() {
+                    // Web: the browser's picker hands the picture in as bytes ([`take_arrivals`]).
+                    start();
+                    app.guide.waiting_picture = true;
+                    app.guide.error = None;
+                } else if app.services.pick_open.is_none() {
+                    app.guide.error = Some(tl!("This version can't open a file window to choose a picture.").into());
+                }
                 crate::picks::button(app, |app| {
+                    if app.services.place_async.is_some() {
+                        return;
+                    }
                     if let Some(path) = crate::picks::open(app, &picture_pick()) {
                         app.guide.picture = Some(path.clone());
                         let border = if app.guide.picture_border { 4.0 } else { 0.0 };
@@ -453,6 +467,13 @@ fn details(app: &mut VectorcraftApp, ui: &mut Ui, t: &Tokens) {
                         make_it(app, q);
                     }
                 });
+            }
+            if app.guide.waiting_picture {
+                ui.label(
+                    RichText::new(tl!("Choose the picture in the window that opened. If you closed it, press the button again."))
+                        .size(13.0)
+                        .color(t.text_dim),
+                );
             }
         }
         "quilt" => {
@@ -705,6 +726,45 @@ fn project_name(name: &str) -> &str {
         "Book cover, for a 5½ × 8½″ book" => tl!("Book cover, for a 5½ × 8½″ book"),
         other => other,
     }
+}
+
+/// The `embroidery.makeDesign` request for a picture that arrived as bytes (web), or why it can't
+/// be one.
+pub(crate) fn picture_bytes_params(app: &VectorcraftApp, name: &str, bytes: &[u8]) -> Result<Value, String> {
+    if image::guess_format(bytes).is_err() {
+        return Err(crate::i18n::fmt(tl!("{name} is not a picture this app can read. Choose a PNG or JPG."), &[("name", name)]));
+    }
+    let border = if app.guide.picture_border { 4.0 } else { 0.0 };
+    Ok(json!({
+        "what": "picture", "name": name, "dataBase64": vectorcraft_format::base64_encode(bytes), "hoop": app.guide.hoop,
+        "removeBackground": app.guide.remove_background, "border": border,
+    }))
+}
+
+/// Web: the picture the browser's picker handed in while the guide waited for one → the files left
+/// over (for Place).
+pub fn take_arrivals(app: &mut VectorcraftApp, arrived: Vec<crate::place::PlaceArrival>) -> Vec<crate::place::PlaceArrival> {
+    if !app.guide.waiting_picture {
+        return arrived;
+    }
+    let mut rest = Vec::new();
+    let mut taken = false;
+    for a in arrived {
+        if taken || a.drop.is_some() {
+            rest.push(a);
+            continue;
+        }
+        taken = true;
+        app.guide.waiting_picture = false;
+        match picture_bytes_params(app, &a.name, &a.bytes) {
+            Ok(q) => {
+                app.guide.picture = Some(a.name);
+                make_it(app, q);
+            }
+            Err(e) => app.guide.error = Some(e),
+        }
+    }
+    rest
 }
 
 /// Makes the design and moves on to the fabric it goes on.
