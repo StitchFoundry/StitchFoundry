@@ -79,3 +79,5 @@
 - Fix #290: `embroidery.quick.resize` with the lock on corrects by the design's longer side, so 10% of a narrow satin column is 10% long instead of 4.3%.
 - 2026-11-30 nightly sweep: no reports to triage; fmt, clippy and workspace tests green on main (107 suites); cargo audit flagged curve25519-dalek 5.0.0 (filed #301, 7 unmaintained). Filed #302 (scorecard density grid has no total work cap).
 - Fix #301: Cargo.lock moves curve25519-dalek from 5.0.0 to 5.1.0 (RUSTSEC-2026-0620); `cargo audit -D yanked` passes.
+- 2026-12-11 nightly sweep: GitHub API unreachable (repo moved to StitchFoundry/StitchFoundry), so no triage, filing or PR; cargo audit flagged serde_json 1.0.154 (RUSTSEC-2026-0649/0650/0659, 7 unmaintained notices).
+- Fix (no issue yet): Cargo.lock moves serde_json from 1.0.154 to 1.0.157; `cargo audit` reports no vulnerabilities.
