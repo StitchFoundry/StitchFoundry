@@ -146,3 +146,14 @@ fn size_reports_without_changing_anything() {
     assert_eq!(before, again);
     assert!(s.doc().unwrap().selection.is_empty());
 }
+
+#[test]
+fn resize_summary_names_each_axis_that_changed() {
+    use super::resize_summary;
+    assert_eq!(resize_summary(150.0, 150.0), "resized by +50%");
+    // height only: not "+0%"
+    assert_eq!(resize_summary(100.0, 1503.0), "taller by +1403%");
+    // width only
+    assert_eq!(resize_summary(60.0, 100.0), "narrower by -40%");
+    assert_eq!(resize_summary(150.0, 50.0), "wider by +50%, shorter by -50%");
+}
