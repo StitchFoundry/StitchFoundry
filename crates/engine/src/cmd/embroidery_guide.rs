@@ -229,7 +229,10 @@ mod tests {
             let id = r["ids"][0].as_u64().unwrap();
             let b = d.node(NodeId(id)).and_then(|n| n.geometric_bounds()).unwrap();
             assert!(b.x0 >= page.x0 - 0.5 && b.x1 <= page.x1 + 0.5 && b.y0 >= page.y0 - 0.5 && b.y1 <= page.y1 + 0.5, "{q}: {b:?} outside {page:?}");
-            assert!((b.center().x - page.center().x).abs() < 1.0 && (b.center().y - page.center().y).abs() < 1.0, "{q}: {b:?} not centred in {page:?}");
+            assert!(
+                (b.center().x - page.center().x).abs() < 1.0 && (b.center().y - page.center().y).abs() < 1.0,
+                "{q}: {b:?} not centred in {page:?}"
+            );
         }
     }
 
