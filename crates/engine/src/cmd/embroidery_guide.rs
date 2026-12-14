@@ -5,7 +5,7 @@
 use serde_json::{Value, json};
 
 use super::embroidery_photo::{Picture, looks_like_photo};
-use super::{CommandSpec, Result, Session, always, bad, cmd, str_param};
+use super::{CommandSpec, NodeId, Result, Session, always, bad, cmd, str_param};
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![cmd!(
@@ -121,6 +121,7 @@ fn make_design(s: &mut Session, p: &Value) -> Result<Value> {
             } else {
                 s.execute("embroidery.autoDigitize", &json!({ "colors": colors.unwrap_or(6), "size": size, "keepImage": false, "border": border }))?
             };
+            centre_on_page(s, &r["id"])?;
             vec![r["id"].clone()]
         }
         "ith" => {
@@ -170,6 +171,25 @@ fn make_design(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(out)
 }
 
+/// The new design's middle on the page's (a picture's art keeps the place it was placed at,
+/// which can be well off the artboard, away from the hoop).
+fn centre_on_page(s: &mut Session, id: &Value) -> Result<()> {
+    let Some(id) = id.as_u64() else { return Ok(()) };
+    let (page, b) = {
+        let d = &s.doc()?.doc;
+        let page = d.artboards.first().map(|a| a.rect.center());
+        let b = d.node(NodeId(id)).and_then(|n| n.geometric_bounds());
+        (page, b)
+    };
+    let (Some(page), Some(b)) = (page, b) else { return Ok(()) };
+    let (dx, dy) = (page.x - b.center().x, page.y - b.center().y);
+    if dx.is_finite() && dy.is_finite() && (dx.abs() > 1e-3 || dy.abs() > 1e-3) {
+        s.execute("select.set", &json!({ "ids": [id] }))?;
+        s.execute("object.move", &json!({ "dx": dx, "dy": dy }))?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -189,6 +209,31 @@ mod tests {
         .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
         .unwrap();
         vectorcraft_format::base64_encode(&png)
+    }
+
+    /// #314: a picture, a word and a shape all land centred on the artboard, inside it.
+    #[test]
+    fn designs_land_centred_on_the_artboard() {
+        let mut s = Session::new();
+        s.execute("embroidery.myMachine.set", &json!({"machine": null})).unwrap();
+        let cases = [
+            json!({"what": "picture", "name": "blocks.png", "dataBase64": png_base64(), "colors": 3}),
+            json!({"what": "picture", "name": "blocks.png", "dataBase64": png_base64(), "colors": 3}),
+            json!({"what": "words", "text": "Al", "height": 25}),
+            json!({"what": "shape", "shape": "Heart"}),
+        ];
+        for q in cases {
+            let r = s.execute("embroidery.makeDesign", &q).unwrap_or_else(|e| panic!("{q}: {e}"));
+            let d = &s.doc().unwrap().doc;
+            let page = d.artboards.first().unwrap().rect;
+            let id = r["ids"][0].as_u64().unwrap();
+            let b = d.node(NodeId(id)).and_then(|n| n.geometric_bounds()).unwrap();
+            assert!(b.x0 >= page.x0 - 0.5 && b.x1 <= page.x1 + 0.5 && b.y0 >= page.y0 - 0.5 && b.y1 <= page.y1 + 0.5, "{q}: {b:?} outside {page:?}");
+            assert!(
+                (b.center().x - page.center().x).abs() < 1.0 && (b.center().y - page.center().y).abs() < 1.0,
+                "{q}: {b:?} not centred in {page:?}"
+            );
+        }
     }
 
     /// QA-01: words too long for the hoop are made smaller to fit, and the result says so;
