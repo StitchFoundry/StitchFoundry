@@ -3585,6 +3585,15 @@ fn thread_row(app: &mut VectorcraftApp, ui: &mut Ui, e: &Embroidery) {
     });
 }
 
+/// One label and value line of the Design section. The value follows its label and the pair wraps
+/// onto the next line when the panel is narrow, so a value is never pushed past the panel edge.
+fn stat_row(ui: &mut Ui, t: &Tokens, key: &str, value: &str) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(egui::RichText::new(key).color(t.text_dim));
+        ui.label(value);
+    });
+}
+
 fn design_section(app: &mut VectorcraftApp, ui: &mut Ui, t: &Tokens) {
     section_header(ui, tl!("Design"));
     let info = app.run("embroidery.info", json!({})).unwrap_or(Value::Null);
@@ -3592,12 +3601,7 @@ fn design_section(app: &mut VectorcraftApp, ui: &mut Ui, t: &Tokens) {
     if stitches > 0 {
         let w = info["widthMm"].as_f64().unwrap_or(0.0);
         let h = info["heightMm"].as_f64().unwrap_or(0.0);
-        let row = |ui: &mut Ui, k: &str, v: String| {
-            ui.horizontal(|ui| {
-                ui.label(egui::RichText::new(k).color(t.text_dim));
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.label(v));
-            });
-        };
+        let row = |ui: &mut Ui, k: &str, v: String| stat_row(ui, t, k, &v);
         row(ui, tl!("Stitches"), stitches.to_string());
         row(ui, tl!("Size"), format!("{w:.1} × {h:.1} mm ({:.2} × {:.2} in)", w / 25.4, h / 25.4));
         row(ui, tl!("Colors"), info["colors"].as_array().map_or(0, Vec::len).to_string());
@@ -4231,5 +4235,30 @@ mod hoop_choice_tests {
             {"name": "A", "owned": true}, {"name": "B", "owned": false}, {"name": "C", "owned": false}]});
         assert_eq!(hoop_choices(&info, false), ["A", "C"]);
         assert_eq!(hoop_choices(&info, true), ["A", "B", "C"]);
+    }
+}
+
+#[cfg(test)]
+mod stat_row_tests {
+    use super::*;
+
+    #[test]
+    fn a_value_stays_inside_the_panel_at_any_width() {
+        for width in [120.0_f32, 200.0, 320.0] {
+            let ctx = egui::Context::default();
+            let raw =
+                egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width, 600.0))), ..Default::default() };
+            let mut used = egui::Rect::NOTHING;
+            let mut out = ctx.run_ui(raw, |ui| {
+                let t = Tokens::get(ui.ctx());
+                ui.set_max_width(width - 8.0);
+                stat_row(ui, &t, "Size", "50.2 × 45.9 mm (1.98 × 1.81 in)");
+                stat_row(ui, &t, "Stitches", "12345");
+                used = ui.min_rect();
+            });
+            out.textures_delta.clear();
+            assert!(used.right() <= width, "width {width}: rows reach {}", used.right());
+            assert!(used.height() > 0.0);
+        }
     }
 }
