@@ -24,6 +24,10 @@ pub const SATIN_MIN_MM: f64 = 1.0;
 pub const SATIN_MAX_MM: f64 = 7.0;
 /// Side of a density cell (mm).
 const CELL: f64 = 1.0;
+/// Most density cells built across all colour regions together (each grid is already capped at
+/// [`crate::density::MAX_CELLS`] squared). Regions past it are counted in `regionsSkipped`, so
+/// a file with thousands of wide colour blocks can't keep the scorecard busy for minutes.
+pub const MAX_DENSITY_CELLS: usize = 50_000_000;
 
 /// What the design's objects know that the stitches alone don't.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -91,8 +95,13 @@ pub fn score(pattern: &Pattern, objects: Option<&[ObjectFacts]>, limits: &CheckL
     let mut dense_cells = 0usize;
     let mut block = Pattern::new();
     let mut index = 0usize;
-    let flush = |block: &mut Pattern, index: &mut usize, regions: &mut Vec<Value>, dense: &mut usize| {
-        if block.stitches.iter().any(|s| s.cmd == Cmd::Stitch) {
+    let (mut spent, mut skipped) = (0usize, 0usize);
+    let mut flush = |block: &mut Pattern, index: &mut usize, regions: &mut Vec<Value>, dense: &mut usize| {
+        let cells = LayerGrid::cells(block, CELL);
+        if cells > MAX_DENSITY_CELLS.saturating_sub(spent) {
+            skipped += 1;
+        } else if block.stitches.iter().any(|s| s.cmd == Cmd::Stitch) {
+            spent += cells;
             let grid = LayerGrid::of(block, CELL);
             let used: Vec<f64> = grid.layers.iter().map(|&l| f64::from(l)).filter(|l| *l > 0.0).collect();
             let n = used.len().max(1) as f64;
@@ -151,7 +160,7 @@ pub fn score(pattern: &Pattern, objects: Option<&[ObjectFacts]>, limits: &CheckL
             "shareShorterThan0_4Mm": share(short),
             "shareLongerThan7Mm": share(long),
         },
-        "density": { "cellMm": CELL, "hotLayers": limits.dense_layers, "hotCells": dense_cells, "regions": regions },
+        "density": { "cellMm": CELL, "hotLayers": limits.dense_layers, "hotCells": dense_cells, "regions": regions, "regionsSkipped": skipped },
         "underlay": underlay_json,
         "satinWidth": satin_json,
         "sewSeconds": st.seconds,
@@ -226,6 +235,24 @@ mod tests {
         assert_eq!(r[1]["hotCells"].as_u64(), Some(0));
         assert!(r[0]["meanLayers"].as_f64().unwrap() > r[1]["meanLayers"].as_f64().unwrap());
         assert_eq!(v["machineCheck"]["denseCells"], v["density"]["hotCells"]);
+    }
+
+    #[test]
+    fn density_work_is_capped_across_many_wide_colour_blocks() {
+        // 500 colour blocks, each one stitch at the origin and one 2 m away: a full-size grid each
+        let mut pat = Pattern::new();
+        for _ in 0..500 {
+            pat.stitch(p(0.0, 0.0));
+            pat.stitch(p(2000.0, 2000.0));
+            pat.color_change();
+        }
+        let v = score(&pat, None, &CheckLimits::default());
+        let built = v["density"]["regions"].as_array().unwrap().len();
+        let skipped = v["density"]["regionsSkipped"].as_u64().unwrap() as usize;
+        let per = crate::density::MAX_CELLS * crate::density::MAX_CELLS;
+        assert_eq!(built, MAX_DENSITY_CELLS / per);
+        assert_eq!(built + skipped, 500);
+        assert_eq!(score(&tiny(), None, &CheckLimits::default())["density"]["regionsSkipped"].as_u64(), Some(0));
     }
 
     #[test]

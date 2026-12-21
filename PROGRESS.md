@@ -79,3 +79,5 @@
 - Fix #290: `embroidery.quick.resize` with the lock on corrects by the design's longer side, so 10% of a narrow satin column is 10% long instead of 4.3%.
 - 2026-11-30 nightly sweep: no reports to triage; fmt, clippy and workspace tests green on main (107 suites); cargo audit flagged curve25519-dalek 5.0.0 (filed #301, 7 unmaintained). Filed #302 (scorecard density grid has no total work cap).
 - Fix #301: Cargo.lock moves curve25519-dalek from 5.0.0 to 5.1.0 (RUSTSEC-2026-0620); `cargo audit -D yanked` passes.
+- 2026-12-20 nightly sweep: no reports to triage; fmt + clippy clean on main; reviewed the web picture upload (#306) and photo decode limits, no new findings. Fix PR for #302.
+- Fix #302: the scorecard builds at most `MAX_DENSITY_CELLS` (50M) density cells across all colour regions; regions past it are counted in `density.regionsSkipped`.
