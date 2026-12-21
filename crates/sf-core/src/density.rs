@@ -2,7 +2,7 @@
 //! Design's dense spots and the density map. A layer is the fabric covered once: a tatami fill
 //! is about 1.2 with its underlay, a satin column 2.5 to 3.5.
 
-use crate::geom::Point;
+use crate::geom::{BBox, Point};
 use crate::pattern::{Cmd, Pattern};
 
 /// Width of a thread lying on the fabric (mm).
@@ -29,15 +29,9 @@ impl LayerGrid {
     /// is laid along it, sampled every 0.2 mm; jumps and the travel after a trim or colour
     /// change carry no thread.
     pub fn of(pattern: &Pattern, cell: f64) -> LayerGrid {
-        let b = pattern.bounds();
-        let (w, h) = (b.width(), b.height());
-        let has_stitches = pattern.stitches.iter().any(|s| s.cmd == Cmd::Stitch);
-        let sized = w.is_finite() && h.is_finite() && w >= 0.0 && h >= 0.0;
-        if !(has_stitches && sized) {
+        let Some((b, cell, columns, rows)) = layout(pattern, cell) else {
             return LayerGrid { cell: cell.max(0.1), ..LayerGrid::default() };
-        }
-        let cell = if cell.is_finite() { cell.max(0.1) } else { 1.0 }.max(w.max(h) / (MAX_CELLS - 1) as f64);
-        let (columns, rows) = (((w / cell).ceil() as usize + 1).min(MAX_CELLS), ((h / cell).ceil() as usize + 1).min(MAX_CELLS));
+        };
         let mut layers = vec![0.0f32; columns * rows];
         let at = |p: Point| -> Option<usize> {
             let (x, y) = ((p.x - b.min.x) / cell, (p.y - b.min.y) / cell);
@@ -77,10 +71,31 @@ impl LayerGrid {
         self.layers.get(y * self.columns + x).copied().unwrap_or(0.0)
     }
 
+    /// How many cells [`LayerGrid::of`] would build for `pattern` (0 with no stitches), so a
+    /// caller can budget the work before building the grid.
+    pub fn cells(pattern: &Pattern, cell: f64) -> usize {
+        layout(pattern, cell).map_or(0, |(_, _, columns, rows)| columns * rows)
+    }
+
     /// The most layers on any cell.
     pub fn max(&self) -> f32 {
         self.layers.iter().copied().fold(0.0, f32::max)
     }
+}
+
+/// The bounds, cell side, columns and rows of `pattern`'s grid; `None` with no stitches or
+/// bounds that aren't finite.
+fn layout(pattern: &Pattern, cell: f64) -> Option<(BBox, f64, usize, usize)> {
+    let b = pattern.bounds();
+    let (w, h) = (b.width(), b.height());
+    let has_stitches = pattern.stitches.iter().any(|s| s.cmd == Cmd::Stitch);
+    let sized = w.is_finite() && h.is_finite() && w >= 0.0 && h >= 0.0;
+    if !(has_stitches && sized) {
+        return None;
+    }
+    let cell = if cell.is_finite() { cell.max(0.1) } else { 1.0 }.max(w.max(h) / (MAX_CELLS - 1) as f64);
+    let (columns, rows) = (((w / cell).ceil() as usize + 1).min(MAX_CELLS), ((h / cell).ceil() as usize + 1).min(MAX_CELLS));
+    Some((b, cell, columns, rows))
 }
 
 #[cfg(test)]
@@ -122,5 +137,7 @@ mod tests {
         assert!(g.columns <= MAX_CELLS && g.rows <= MAX_CELLS);
         assert_eq!(g.max(), 0.0);
         assert_eq!(LayerGrid::of(&Pattern::new(), 1.0).layers.len(), 0);
+        assert_eq!(LayerGrid::cells(&p, 1.0), g.layers.len());
+        assert_eq!(LayerGrid::cells(&Pattern::new(), 1.0), 0);
     }
 }
