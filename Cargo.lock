@@ -265,9 +265,9 @@ checksum = "76a2e8124351fda1ef8aaaa3bbd7ebbcb486bbcd4225aca0aa0d84bb2db8fecb"
 
 [[package]]
 name = "arrayvec"
-version = "0.7.8"
+version = "0.7.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
+checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 dependencies = [
  "serde",
 ]
@@ -2389,7 +2389,7 @@ dependencies = [
  "bitflags 2.13.2",
  "hayro-cmap",
  "hayro-syntax",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "moxcms 0.8.1",
  "phf 0.13.1",
  "rustc-hash 2.1.3",
@@ -3145,9 +3145,9 @@ dependencies = [
 
 [[package]]
 name = "kurbo"
-version = "0.13.1"
+version = "0.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4b60dfc32f652b926df6192e55525b16d186c69d47876c3ead4da5cc9f8450e2"
+checksum = "d81955189231c3ba88324091588384f55ff31b2b651958892675a852cc0237ed"
 dependencies = [
  "arrayvec",
  "euclid",
@@ -3225,7 +3225,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a25df1b0c5432893f41bba817150e323703ee5f6d974f3a6808ac7fd7f046d18"
 dependencies = [
  "arrayvec",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "polycool",
  "rustc-hash 2.1.3",
  "smallvec",
@@ -4042,7 +4042,7 @@ checksum = "839c8299360d2e998bdb106dc0a6cd71dcc5f4df51df1b620361bf50e283cca6"
 dependencies = [
  "bytemuck",
  "color",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "linebender_resource_handle",
  "smallvec",
 ]
@@ -5153,9 +5153,9 @@ checksum = "cd0b0ec5f1c1ca621c432a25813d8d60c88abe6d3e08a3eb9cf37d97a0fe3d73"
 
 [[package]]
 name = "serde"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
@@ -5163,18 +5163,18 @@ dependencies = [
 
 [[package]]
 name = "serde_core"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -5791,7 +5791,7 @@ version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "38803281d1c23166c5ebcb455439a5d2afe711cc909cf88af72448c297756ad6"
 dependencies = [
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "rustc-hash 2.1.3",
  "skrifa 0.42.1",
  "write-fonts",
@@ -5819,7 +5819,7 @@ version = "0.16.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f12b12995e3638c70618c1facb1ce65302f6a6f706b675f07c58a5d7391120e"
 dependencies = [
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "siphasher",
 ]
 
@@ -6561,7 +6561,7 @@ dependencies = [
  "fontdb",
  "harfrust 0.12.0",
  "imagesize 0.15.0",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "log",
  "pico-args",
  "roxmltree 0.21.2",
@@ -6666,7 +6666,7 @@ dependencies = [
 name = "vectorcraft-brush"
 version = "0.15.0"
 dependencies = [
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "serde",
  "serde_json",
  "vectorcraft-color",
@@ -6680,7 +6680,7 @@ version = "0.15.0"
 dependencies = [
  "acadrust",
  "image",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "serde_json",
  "sf-dwg",
  "vectorcraft-brush",
@@ -6722,7 +6722,7 @@ dependencies = [
 name = "vectorcraft-color"
 version = "0.15.0"
 dependencies = [
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "moxcms 0.9.2",
  "proptest",
  "serde",
@@ -6738,7 +6738,7 @@ dependencies = [
  "hayro-ccitt",
  "image",
  "jpeg-encoder",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "proptest",
  "serde",
  "serde_json",
@@ -6755,7 +6755,7 @@ name = "vectorcraft-effects"
 version = "0.15.0"
 dependencies = [
  "image",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "serde_json",
  "vectorcraft-color",
  "vectorcraft-doc",
@@ -6770,7 +6770,7 @@ dependencies = [
 name = "vectorcraft-embroidery"
 version = "0.15.0"
 dependencies = [
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "serde",
  "serde_json",
  "sf-core",
@@ -6790,7 +6790,7 @@ dependencies = [
  "crc32fast",
  "flate2",
  "image",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "less-avc",
  "log",
  "proptest",
@@ -6836,7 +6836,7 @@ dependencies = [
  "flate2",
  "hayro-ccitt",
  "image",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "memchr",
  "ruzstd",
  "serde_json",
@@ -6871,7 +6871,7 @@ dependencies = [
 name = "vectorcraft-geom"
 version = "0.15.0"
 dependencies = [
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "proptest",
  "serde",
  "serde_json",
@@ -6903,7 +6903,7 @@ name = "vectorcraft-metafile"
 version = "0.15.0"
 dependencies = [
  "image",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "vectorcraft-brush",
  "vectorcraft-color",
  "vectorcraft-doc",
@@ -6916,7 +6916,7 @@ dependencies = [
 name = "vectorcraft-pathops"
 version = "0.15.0"
 dependencies = [
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "linesweeper",
  "proptest",
  "thiserror 2.0.21",
@@ -6936,7 +6936,7 @@ dependencies = [
  "image",
  "jpeg-encoder",
  "krilla",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "log",
  "md-5",
  "roxmltree 0.21.2",
@@ -7013,7 +7013,7 @@ dependencies = [
  "craft-docpath",
  "flate2",
  "image",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "proptest",
  "resvg 0.48.1",
  "serde",
@@ -7037,7 +7037,7 @@ version = "0.15.0"
 dependencies = [
  "fax 0.3.0",
  "image",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "proptest",
  "serde_json",
  "vectorcraft-color",
@@ -7055,7 +7055,7 @@ version = "0.15.0"
 dependencies = [
  "harfrust 0.13.3",
  "icu_segmenter",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "log",
  "skrifa 0.47.0",
  "subsetter",
@@ -7083,7 +7083,7 @@ name = "vectorcraft-tools"
 version = "0.15.0"
 dependencies = [
  "image",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "serde",
  "serde_json",
  "sf-core",
@@ -7100,7 +7100,7 @@ name = "vectorcraft-trace"
 version = "0.15.0"
 dependencies = [
  "image",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -8216,7 +8216,7 @@ checksum = "cb731d4c4d93eacc69a1ad2f270f905788a98e4a3438267bcafbe08d3431c8d8"
 dependencies = [
  "font-types 0.11.3",
  "indexmap",
- "kurbo 0.13.1",
+ "kurbo 0.13.2",
  "log",
  "read-fonts 0.39.2",
 ]
