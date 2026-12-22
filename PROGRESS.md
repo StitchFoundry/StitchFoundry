@@ -81,3 +81,4 @@
 - Fix #301: Cargo.lock moves curve25519-dalek from 5.0.0 to 5.1.0 (RUSTSEC-2026-0620); `cargo audit -D yanked` passes.
 - 2026-12-20 nightly sweep: no reports to triage; fmt + clippy clean on main; cargo audit flags serde_json 1.0.154 (filed #335; Dependabot #329 fixes it). Fix PR for #302.
 - Fix #302: the scorecard builds at most `MAX_DENSITY_CELLS` (50M) density cells across all colour regions; regions past it are counted in `density.regionsSkipped`.
+- 2026-12-22, issue 163: a fill or satin whose underlay settings match no preset now shows none selected in the picker (it showed the first preset, which then could not be picked); presets documented in `docs/embroidery.md`. Not done: translations of the preset labels and notes.
