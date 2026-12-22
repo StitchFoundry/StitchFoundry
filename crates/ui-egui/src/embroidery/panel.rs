@@ -2917,7 +2917,8 @@ fn satin_underlay_rows(app: &mut VectorcraftApp, ui: &mut Ui, target: Target, s:
     let u = &s.underlay;
     let names: Vec<&str> = SatinUnderlayPreset::ALL.iter().map(|p| crate::i18n::t(p.label())).collect();
     let current = SatinUnderlayPreset::of(u);
-    let cur = current.and_then(|c| SatinUnderlayPreset::ALL.iter().position(|p| *p == c)).unwrap_or(0);
+    // Settings that match no preset show none, so every preset can still be picked.
+    let cur = current.and_then(|c| SatinUnderlayPreset::ALL.iter().position(|p| *p == c)).unwrap_or(usize::MAX);
     if let Some(i) = pick(ui, tl!("Underlay preset"), "satin-underlay-preset", cur, &names)
         && let Some(p) = SatinUnderlayPreset::ALL.get(i)
     {
@@ -3110,7 +3111,8 @@ fn fill_comp_rows(app: &mut VectorcraftApp, ui: &mut Ui, target: Target, e: &Emb
     if !matches!(f.kind, FillKind::Cross | FillKind::Meander | FillKind::Motif) {
         let names: Vec<&str> = FillUnderlayPreset::ALL.iter().map(|p| crate::i18n::t(p.label())).collect();
         let current = FillUnderlayPreset::of(u);
-        let cur = current.and_then(|c| FillUnderlayPreset::ALL.iter().position(|p| *p == c)).unwrap_or(0);
+        // Settings that match no preset show none, so every preset can still be picked.
+        let cur = current.and_then(|c| FillUnderlayPreset::ALL.iter().position(|p| *p == c)).unwrap_or(usize::MAX);
         if let Some(i) = pick(ui, tl!("Underlay preset"), "fill-underlay-preset", cur, &names)
             && let Some(p) = FillUnderlayPreset::ALL.get(i)
         {
