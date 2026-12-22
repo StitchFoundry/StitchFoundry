@@ -1704,3 +1704,24 @@ fn auto_digitize_offers_a_border_round_the_subject() {
         assert!(texts.iter().any(|t| t == want), "{want} missing from {texts:?}");
     }
 }
+
+#[test]
+fn the_underlay_picker_shows_no_preset_for_settings_that_match_none() {
+    let mut app = app();
+    app.run("shape.rectangle", json!({"x": 20, "y": 20, "width": 200, "height": 150})).unwrap();
+    app.run("embroidery.set", json!({"type": "fill"})).unwrap();
+    let shown = |app: &mut VectorcraftApp, underlay: serde_json::Value| {
+        app.run("embroidery.setParams", json!({"params": {"underlay": underlay}})).unwrap();
+        painted_text_in(app, crate::embroidery::panel::show, 2400.0)
+    };
+    let texts = shown(&mut app, json!({"edge_run": false, "tatami": true, "angle_offset": 90}));
+    assert!(texts.iter().any(|t| t == "Tatami at 90 degrees"), "{texts:?}");
+    let texts = shown(&mut app, json!({"angle_offset": 45}));
+    assert!(texts.iter().any(|t| t == "Underlay preset") && !texts.iter().any(|t| t == "No underlay"), "{texts:?}");
+
+    app.run("embroidery.set", json!({"type": "satin"})).unwrap();
+    let texts = shown(&mut app, json!({"auto": true}));
+    assert!(texts.iter().any(|t| t == "Automatic"), "{texts:?}");
+    let texts = shown(&mut app, json!({"auto": false, "center_run": false, "edge_run": false, "zigzag": false}));
+    assert!(texts.iter().any(|t| t == "Underlay preset") && !texts.iter().any(|t| t == "Automatic"), "{texts:?}");
+}
