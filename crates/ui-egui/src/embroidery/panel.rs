@@ -3173,6 +3173,43 @@ fn applique_rows(app: &mut VectorcraftApp, ui: &mut Ui, target: Target, a: &Appl
         set(app, target, json!({ "combine": v }));
     }
     applique_fabric_rows(app, ui, target, a);
+    if let Target::Selection(id) = target {
+        applique_guide_rows(app, ui, id);
+    }
+}
+
+/// `embroidery.applique.check` for one appliqué (steps and warnings), asked again only when the
+/// document changes.
+fn applique_guidance(app: &mut VectorcraftApp, ctx: &egui::Context, id: u64) -> Value {
+    let Some(st) = app.session.active() else { return Value::Null };
+    let key = (st.uid, st.revision, id);
+    let slot = egui::Id::unique("emb-applique-guide");
+    if let Some((k, v)) = ctx.data(|d| d.get_temp::<((u64, u64, u64), Value)>(slot))
+        && k == key
+    {
+        return v;
+    }
+    // no answer (nothing to check) shows no guidance
+    let v = app.session.execute("embroidery.applique.check", &json!({ "ids": [id] })).unwrap_or_default();
+    ctx.data_mut(|d| d.insert_temp(slot, (key, v.clone())));
+    v
+}
+
+/// The selected appliqué's sewing steps in order, and what is likely to sew badly.
+fn applique_guide_rows(app: &mut VectorcraftApp, ui: &mut Ui, id: u64) {
+    let guidance = applique_guidance(app, ui.ctx(), id);
+    let Some(piece) = guidance["pieces"].get(0) else { return };
+    let lines = |key: &str| piece[key].as_array().into_iter().flatten().filter_map(Value::as_str);
+    let t = Tokens::get(ui.ctx());
+    ui.add_space(4.0);
+    ui.label(egui::RichText::new(tl!("Sewing steps")).strong());
+    for step in lines("steps") {
+        ui.label(step);
+    }
+    for warning in lines("warnings") {
+        ui.colored_label(t.warning, format!("▲ {warning}"));
+    }
+    ui.label(egui::RichText::new(tl!("Test on scrap fabric first.")).color(t.text_dim));
 }
 
 /// A redwork's rows: its run style and stitch length.
@@ -4222,6 +4259,29 @@ mod stiff_tests {
         assert!(!too_stiff(FillKind::Tatami, f64::NAN));
         assert!(!too_stiff(FillKind::Motif, 0.1), "motif rows are not a solid fill");
         assert!(stiff_advice().contains("just covers the fabric"));
+    }
+}
+
+#[cfg(test)]
+mod applique_guide_tests {
+    use super::*;
+
+    #[test]
+    fn guidance_follows_the_selected_piece_and_its_settings() {
+        let mut app = VectorcraftApp::new(vectorcraft_engine::Session::new(), crate::Services::default());
+        app.session.execute("embroidery.newDesign", &json!({ "hoop": "Brother 130 × 180 (5×7)" })).unwrap();
+        let r = app.session.execute("embroidery.addShape", &json!({ "name": "Heart", "applique": true, "size": 40 })).unwrap();
+        let id = r["id"].as_u64().unwrap();
+        app.session.execute("select.set", &json!({ "ids": [id] })).unwrap();
+        let ctx = egui::Context::default();
+        let first = applique_guidance(&mut app, &ctx, id);
+        assert_eq!(first["pieces"][0]["steps"].as_array().unwrap().len(), 3, "{first}");
+        assert_eq!(first["ok"], true, "{first}");
+        app.session.execute("embroidery.setParams", &json!({ "params": { "placement": false } })).unwrap();
+        let after = applique_guidance(&mut app, &ctx, id);
+        assert_eq!(after["ok"], false, "{after}");
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| applique_guide_rows(&mut app, ui, id));
+        out.textures_delta.clear();
     }
 }
 
