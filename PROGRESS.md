@@ -83,3 +83,5 @@
 - Fix #302: the scorecard builds at most `MAX_DENSITY_CELLS` (50M) density cells across all colour regions; regions past it are counted in `density.regionsSkipped`.
 - 2026-12-22, issue 163: a fill or satin whose underlay settings match no preset now shows none selected in the picker (it showed the first preset, which then could not be picked); presets documented in `docs/embroidery.md`. Not done: translations of the preset labels and notes.
 - 2026-12-23, issue 164: documented the Check Design outline-gap finding (`docs/embroidery.md`, spec row SQ-09); its 0.4 and 2.5 mm limits are fixed, not Check settings. Not done: one-click fix, settings for the limits.
+- 2026-12-23 nightly sweep: no reports to triage; fmt, clippy and workspace tests green on main (106 suites); cargo audit: only serde_json 1.0.154 (#335) and 7 unmaintained notices. Filed #342.
+- Fix #342: Check Design's outline-gap test flattens each fill and outline once and skips outlines out of a fill's reach by bounding box: 3,000 objects took 17.6 s, now milliseconds.
