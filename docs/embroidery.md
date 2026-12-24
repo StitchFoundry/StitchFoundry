@@ -589,6 +589,8 @@ lists the sewing steps in order (placement line, tack-down, cover) and warns whe
 too small for the tack-down to catch the fabric on every side, the tack-down is wider than its
 inset so its outer stitches fall off the fabric, the tack-down reaches further in than the cover
 so it shows, or the placement line, tack-down, cover or the stop after the tack-down is missing.
+In the panel, a selected appliqué lists its **Sewing steps** and these warnings under its
+settings; they update as the settings or the shape change. Test on scrap fabric first.
 
 ## Click to stitch
 
