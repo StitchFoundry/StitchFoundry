@@ -84,3 +84,5 @@
 - 2026-12-22, issue 163: a fill or satin whose underlay settings match no preset now shows none selected in the picker (it showed the first preset, which then could not be picked); presets documented in `docs/embroidery.md`. Not done: translations of the preset labels and notes.
 - 2026-12-23, issue 164: documented the Check Design outline-gap finding (`docs/embroidery.md`, spec row SQ-09); its 0.4 and 2.5 mm limits are fixed, not Check settings. Not done: one-click fix, settings for the limits.
 - 2026-12-24, issue 160 (last slice): the appliqué Check was on main but had no way in from the app; a selected appliqué now lists its sewing steps and warnings in the properties panel. Not done: translations of the two new labels and of the step and warning text.
+- 2026-12-24 nightly sweep: no reports to triage; fmt, clippy and workspace tests green on main (106 suites); cargo audit: serde_json still flagged (#335), pin-project-lite 0.2.17 yanked (filed #345).
+- Fix #345: Cargo.lock moves pin-project-lite from the yanked 0.2.17 to 0.2.19 (`cargo audit -D yanked` no longer lists a yanked crate).
