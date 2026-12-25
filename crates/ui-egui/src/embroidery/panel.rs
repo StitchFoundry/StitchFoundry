@@ -2962,9 +2962,18 @@ fn fill_rows(app: &mut VectorcraftApp, ui: &mut Ui, target: Target, e: &Embroide
     fill_comp_rows(app, ui, target, e, f);
 }
 
-/// Row spacing (mm) under which a solid fill sews stiff: the thread lies deeper than the fabric
-/// needs to be covered. The built-in fabrics start at 0.36 mm and up.
+/// Row spacing (mm) under which a solid fill sews stiff on any fabric: the thread lies deeper than
+/// the fabric needs to be covered.
 const STIFF_BELOW_MM: f64 = 0.3;
+
+/// The share of the fabric's own row spacing under which a fill is too dense for that fabric.
+const STIFF_FABRIC_SHARE: f64 = 0.8;
+
+/// The row spacing (mm) under which a solid fill sews stiff, given the row spacing the design's
+/// fabric asks for. Never under [`STIFF_BELOW_MM`], which also covers a design with no fabric.
+fn stiff_below(fabric_spacing: Option<f64>) -> f64 {
+    fabric_spacing.filter(|s| s.is_finite()).map_or(STIFF_BELOW_MM, |s| (s * STIFF_FABRIC_SHARE).max(STIFF_BELOW_MM))
+}
 
 /// What to do about a stiff fill.
 fn stiff_advice() -> &'static str {
@@ -2973,8 +2982,8 @@ fn stiff_advice() -> &'static str {
 
 /// Whether a fill of this style packs its rows so close that it sews stiff. Meander, motif and
 /// cross fills read their spacing differently and are left alone.
-fn too_stiff(kind: FillKind, spacing: f64) -> bool {
-    !matches!(kind, FillKind::Meander | FillKind::Motif | FillKind::Cross) && spacing.is_finite() && spacing > 0.0 && spacing < STIFF_BELOW_MM
+fn too_stiff(kind: FillKind, spacing: f64, below: f64) -> bool {
+    !matches!(kind, FillKind::Meander | FillKind::Motif | FillKind::Cross) && spacing.is_finite() && spacing > 0.0 && spacing < below
 }
 
 /// A fill's style, spacing, stitch length, cross style and rings.
@@ -2994,7 +3003,11 @@ fn fill_kind_rows(app: &mut VectorcraftApp, ui: &mut Ui, target: Target, f: &Fil
     if let Some(v) = num(ui, spacing_label, "fd", f.spacing, " mm", decimals) {
         set(app, target, json!({ "spacing": v }));
     }
-    if too_stiff(f.kind, f.spacing) {
+    let fabric_spacing = app.session.active().and_then(|st| {
+        let cfg = st.doc.embroidery.as_deref()?;
+        cfg.fabric(&cfg.fabric).map(|fab| fab.fill_spacing)
+    });
+    if too_stiff(f.kind, f.spacing, stiff_below(fabric_spacing)) {
         let t = Tokens::get(ui.ctx());
         ui.colored_label(t.warning, format!("▲ {}", stiff_advice()));
     }
@@ -4253,12 +4266,28 @@ mod stiff_tests {
 
     #[test]
     fn close_rows_are_stiff_and_ordinary_ones_are_not() {
-        assert!(too_stiff(FillKind::Tatami, 0.2));
-        assert!(!too_stiff(FillKind::Tatami, 0.4));
-        assert!(!too_stiff(FillKind::Tatami, 0.0), "no spacing is not advice");
-        assert!(!too_stiff(FillKind::Tatami, f64::NAN));
-        assert!(!too_stiff(FillKind::Motif, 0.1), "motif rows are not a solid fill");
+        assert!(too_stiff(FillKind::Tatami, 0.2, STIFF_BELOW_MM));
+        assert!(!too_stiff(FillKind::Tatami, 0.4, STIFF_BELOW_MM));
+        assert!(!too_stiff(FillKind::Tatami, 0.0, STIFF_BELOW_MM), "no spacing is not advice");
+        assert!(!too_stiff(FillKind::Tatami, f64::NAN, STIFF_BELOW_MM));
+        assert!(!too_stiff(FillKind::Motif, 0.1, STIFF_BELOW_MM), "motif rows are not a solid fill");
         assert!(stiff_advice().contains("just covers the fabric"));
+    }
+
+    #[test]
+    fn the_limit_follows_the_fabric() {
+        let below = |name: &str| stiff_below(vectorcraft_embroidery::sf_core::fabrics::find(name).map(|f| f.fill_spacing));
+        // 0.4 mm rows suit a woven but are far too close for leather
+        assert!(!too_stiff(FillKind::Tatami, 0.4, below("Woven (twill, poplin)")));
+        assert!(too_stiff(FillKind::Tatami, 0.4, below("Leather / vinyl")));
+        // a preset's own spacing never warns
+        for f in vectorcraft_embroidery::sf_core::fabrics::fabrics() {
+            assert!(!too_stiff(FillKind::Tatami, f.fill_spacing, stiff_below(Some(f.fill_spacing))), "{}", f.name);
+        }
+        // no fabric, a close-sewn one, or a broken custom one: the plain limit
+        for spacing in [None, Some(0.1), Some(0.0), Some(f64::NAN), Some(f64::INFINITY)] {
+            assert_eq!(stiff_below(spacing), STIFF_BELOW_MM, "{spacing:?}");
+        }
     }
 }
 
