@@ -85,3 +85,4 @@
 - 2026-12-23, issue 164: documented the Check Design outline-gap finding (`docs/embroidery.md`, spec row SQ-09); its 0.4 and 2.5 mm limits are fixed, not Check settings. Not done: one-click fix, settings for the limits.
 - 2026-12-24, issue 160 (last slice): the appliqué Check was on main but had no way in from the app; a selected appliqué now lists its sewing steps and warnings in the properties panel. Not done: translations of the two new labels and of the step and warning text.
 - 2026-12-25, issue 161: the fill's "Too dense" warning follows the design's fabric (under 80% of its fill spacing, never under 0.3 mm). The 80% is a first choice, for Bruce to confirm by a sew-out.
+- 2026-12-26, issue 165 (last slice): the Auto-Digitize panel has the cartoon/logo preset picker, with translations of its three new words. `cargo xtask ci` passed on Rust 1.97. Not done: a look at the panel in the running app.
