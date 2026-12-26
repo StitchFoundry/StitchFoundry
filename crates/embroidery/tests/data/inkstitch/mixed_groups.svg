@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original test data written for StitchFoundry (MIT OR Apache-2.0); not taken from Ink/Stitch. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkstitch="http://inkstitch.org/namespace" width="100mm" height="50mm" viewBox="0 0 100 50">
+  <g id="red-group">
+    <path id="red-fill" d="M 10 10 H 40 V 40 H 10 Z" style="fill:#cc0000;stroke:none" inkstitch:angle="0" inkstitch:row_spacing_mm="0.5"/>
+    <path id="red-run" d="M 10 45 H 40" style="fill:none;stroke:#cc0000;stroke-width:0.3;stroke-dasharray:1,0.5" inkstitch:running_stitch_length_mm="2"/>
+  </g>
+  <g id="blue-group">
+    <path id="blue-fill" d="M 60 10 H 90 V 40 H 60 Z" style="fill:#0000cc;stroke:none" inkstitch:angle="90" inkstitch:row_spacing_mm="0.5" inkstitch:stop_after="true"/>
+    <path id="blue-satin" d="M 60 45 H 90 M 60 48 H 90 M 70 44 V 49 M 80 44 V 49" style="fill:none;stroke:#0000cc;stroke-width:0.3" inkstitch:satin_column="true"/>
+  </g>
+</svg>
