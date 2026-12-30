@@ -73,6 +73,12 @@ pub fn run_ui_command(app: &mut VectorcraftApp, id: &str, p: &Value) -> Option<R
         let ext = p.get("format").and_then(Value::as_str).unwrap_or("plt").to_ascii_lowercase();
         return Some(io::save_command_output(app, "quilt.export", &ext, p.clone()).map(|path| json!({ "path": path })));
     }
+    if id == "file.export.quiltTile" {
+        // the tile is made and saved in one step: it needs no document
+        let ext = p.get("format").and_then(Value::as_str).unwrap_or("dst").trim_start_matches('.').to_ascii_lowercase();
+        let p = if p.is_object() { p.clone() } else { json!({}) };
+        return Some(io::save_command_output(app, "quilt.tile", &ext, p).map(|path| json!({ "path": path })));
+    }
     if id == "ui.quiltCheck" {
         let r = app.run("quilt.check", if p.is_object() { p.clone() } else { json!({}) });
         if let Ok(v) = &r {

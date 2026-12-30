@@ -1183,7 +1183,9 @@ software that runs the machine:
   one continuous meander tile (default 6 × 6 in) in round curves, in at the top-left corner and out at
   the bottom-right, never crossing or touching itself, about 2 mm stitches, written as DST (or any
   machine format) to `path`. The cells stay 32 mm on every size; the same seed gives the same
-  design. Spirals and motifs come in later slices.
+  design. Small double spirals hang off the line; motifs come in later slices. In the app,
+  **Embroidery › Longarm Quilting › Quilting Tile** saves a 4 × 4, 6 × 6, 8 × 8 or 8 × 14 in
+  tile as DST (it always uses seed 1; other sizes and seeds are command params).
 - **Edge-to-Edge Rows** (`quilt.pantograph {width, height, row?, nest?}`): the selected line
   repeated across a quilt in rows, each row one continuous line; every other row starts half a
   repeat along so the rows nest. The menu has the usual quilt sizes (Crib 36 × 52″ to King 108 ×
