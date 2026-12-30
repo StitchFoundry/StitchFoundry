@@ -632,6 +632,12 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
         "{format?: plt|dxf|svg (plt), path?} the quilting lines (quilt.export: the selected, else all) as a single-stroke file to path, else a picked file (the web downloads it) → {path}",
     ),
     (
+        "file.export.quiltTile",
+        "Quilting Tile…",
+        "",
+        "{width?: mm (152.4), height?: mm (152.4), seed?, spirals?, format?: a machine format (dst), path?} a new quilting tile (quilt.tile: one continuous line) saved to path, else a picked file (the web downloads it) → {path}",
+    ),
+    (
         "ui.askAboutEmbroidery",
         "Ask About Embroidery…",
         "",

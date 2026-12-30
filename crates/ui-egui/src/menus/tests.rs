@@ -885,3 +885,36 @@ fn window_menu_panels_are_sorted_alphabetically_in_active_language() {
 
     set_current(prev);
 }
+
+#[test]
+fn quilting_tile_menu_saves_a_dst_without_a_document() {
+    fn tiles(items: &[Item], out: &mut Vec<serde_json::Value>) {
+        for i in items {
+            match i {
+                Item::Cmd(_, "file.export.quiltTile", p) => out.push(p.clone()),
+                Item::Sub(_, children) => tiles(children, out),
+                _ => {}
+            }
+        }
+    }
+    let mut entries = Vec::new();
+    for (_, items) in menu_tree() {
+        tiles(&items, &mut entries);
+    }
+    assert_eq!(entries.len(), 4, "the block sizes are on the menu");
+    let services = crate::Services {
+        write: Some(Box::new(|path: &str, bytes: &[u8]| std::fs::write(path, bytes).map_err(|e| e.to_string()))),
+        ..Default::default()
+    };
+    let mut app = VectorcraftApp::new(vectorcraft_engine::Session::new(), services);
+    for (n, mut p) in entries.into_iter().enumerate() {
+        assert!(enabled(&app, "file.export.quiltTile"), "it needs no document");
+        let path = std::env::temp_dir().join(format!("sf-quilt-menu-{}-{n}.dst", std::process::id()));
+        p["path"] = serde_json::json!(path.to_str().unwrap());
+        app.run("file.export.quiltTile", p).unwrap();
+        let bytes = std::fs::read(&path).unwrap();
+        let _ = std::fs::remove_file(&path);
+        // a DST file is a 512-byte header and then the stitches, three bytes each
+        assert!(bytes.starts_with(b"LA:") && bytes.len() > 512 + 300, "entry {n}: {} bytes", bytes.len());
+    }
+}

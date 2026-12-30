@@ -245,9 +245,17 @@ pub(super) const QUILT_SIZES: [(&str, f64, f64); 5] = [
     ("King (108 × 108″)", 2743.2, 2743.2),
 ];
 
+/// Quilting block sizes for a new tile: label, width × height (mm), 25.4 mm to the inch.
+const TILE_SIZES: [(&str, f64, f64); 4] =
+    [("4 × 4″ (.dst)…", 101.6, 101.6), ("6 × 6″ (.dst)…", 152.4, 152.4), ("8 × 8″ (.dst)…", 203.2, 203.2), ("8 × 14″ (.dst)…", 203.2, 355.6)];
+
 /// Embroidery › Longarm Quilting: continuous lines for longarm machines (Q1–Q7).
 pub(super) fn quilting_items() -> Vec<Item> {
     vec![
+        sub(
+            "Quilting Tile",
+            TILE_SIZES.iter().map(|(label, w, h)| cp(label, "file.export.quiltTile", json!({ "width": w, "height": h }))).collect(),
+        ),
         c("Check Continuous Line", "ui.quiltCheck"),
         c("Join into One Line", "quilt.join"),
         c("Start and End on the Edges", "quilt.edges"),
