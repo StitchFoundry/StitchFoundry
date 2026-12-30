@@ -85,3 +85,5 @@
 - 2026-12-23, issue 164: documented the Check Design outline-gap finding (`docs/embroidery.md`, spec row SQ-09); its 0.4 and 2.5 mm limits are fixed, not Check settings. Not done: one-click fix, settings for the limits.
 - 2026-12-24, issue 160 (last slice): the appliqué Check was on main but had no way in from the app; a selected appliqué now lists its sewing steps and warnings in the properties panel. Not done: translations of the two new labels and of the step and warning text.
 - 2026-12-25, issue 161: the fill's "Too dense" warning follows the design's fabric (under 80% of its fill spacing, never under 0.3 mm). The 80% is a first choice, for Bruce to confirm by a sew-out.
+- 2026-12-26 nightly sweep: no reports to triage; cargo audit: only the known serde_json (#335) and yanked pin-project-lite (#345). Clippy on stable 1.100 found the new `needless_nonzero_get` lint (filed #349).
+- Fix #349: `ai_eval.rs` divides by the `NonZeroU64` directly, so `cargo xtask ci` passes clippy on Rust 1.100 as well as CI's pinned 1.97.

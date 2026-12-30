@@ -680,7 +680,7 @@ img{max-width:100%;border:1px solid #ddd;border-radius:6px;background:#f4f1ea}.m
     for e in Effort::ALL {
         let ok: Vec<&Outcome> = outcomes.iter().filter(|o| o.effort == e && o.maker.is_none() && o.error.is_none()).collect();
         if let Some(n) = std::num::NonZeroU64::new(ok.len() as u64) {
-            let mean = ok.iter().map(|o| o.usage.output).sum::<u64>() / n.get();
+            let mean = ok.iter().map(|o| o.usage.output).sum::<u64>() / n;
             let usd: f64 = ok.iter().map(|o| o.usage.usd()).sum();
             h.push_str(&format!("<tr><td>{}</td><td>{n}</td><td>{mean}</td><td>${usd:.2}</td></tr>", e.id()));
         }
