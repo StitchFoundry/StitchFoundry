@@ -252,10 +252,7 @@ const TILE_SIZES: [(&str, f64, f64); 4] =
 /// Embroidery › Longarm Quilting: continuous lines for longarm machines (Q1–Q7).
 pub(super) fn quilting_items() -> Vec<Item> {
     vec![
-        sub(
-            "Quilting Tile",
-            TILE_SIZES.iter().map(|(label, w, h)| cp(label, "file.export.quiltTile", json!({ "width": w, "height": h }))).collect(),
-        ),
+        sub("Quilting Tile", TILE_SIZES.iter().map(|(label, w, h)| cp(label, "file.export.quiltTile", json!({ "width": w, "height": h }))).collect()),
         c("Check Continuous Line", "ui.quiltCheck"),
         c("Join into One Line", "quilt.join"),
         c("Start and End on the Edges", "quilt.edges"),
