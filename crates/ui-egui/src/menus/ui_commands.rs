@@ -16,7 +16,7 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
         "file.export.sewAnimation",
         "Export Sew-out Animation…",
         "",
-        "{path?, format?: gif|mp4, frames?, seconds?, hold?, ppmm?, background?, margin?, view?} write the design sewing itself, stitch by stitch, as an animated GIF or an MP4 video (embroidery.exportAnimation) to path, else a picked file (the web downloads it) → {path}",
+        "{path?, format?: gif|mp4, frames?, seconds?, hold?, ppmm?, aspect?: asis|vertical|square, background?, margin?, view?} write the design sewing itself, stitch by stitch, as an animated GIF or an MP4 video (embroidery.exportAnimation) to path, else a picked file (the web downloads it) → {path}",
     ),
     (
         "ui.embroideryCheck",

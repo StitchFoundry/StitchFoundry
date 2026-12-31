@@ -1523,11 +1523,16 @@ catalogue. `ppmm` sets the pixels a millimetre (10; up to 40 for print), `backgr
 colour or `transparent`, `margin` the mm round the design (3).
 
 **Sew-out Animation GIF** (the same menu, or **Save as Animation…** under the stitch player;
-`embroidery.exportAnimation {path?, frames?, seconds?, hold?, ppmm?, background?, margin?, view?}`)
+`embroidery.exportAnimation {path?, frames?, seconds?, hold?, ppmm?, aspect?, background?, margin?, view?}`)
 writes the design sewing itself, stitch by stitch in sewing order as the stitch player shows it, as
 an animated GIF that loops: for a website, a listing or a message. It has 60 frames (10 to 240)
 over 6 seconds (2 to 60; from the player, its speed sets it), then holds the finished design for 2
 seconds before it starts again, at 4 pixels a millimetre (up to 12).
+
+For Reels and Shorts, `aspect: vertical` makes a 720 × 1280 (9:16) picture and `aspect: square` a
+720 × 720 one, the design scaled to fit and centred (`ppmm` is not used). These are reached through
+the command (control channel or MCP); the menu has no choice of shape yet. A vertical MP4 of 60
+frames is large (about 85 MB), because its frames are uncompressed.
 
 **Sew-out Video MP4** (the same menu, or **Save as Video…** beside it; `format: "mp4"`, or a
 `.mp4` path) writes the same as an MP4 video, which phones and social sites play where they won't

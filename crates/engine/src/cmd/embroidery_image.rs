@@ -31,7 +31,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Export Sew-out Animation",
             [],
             None,
-            "{path?: a .gif or .mp4 file to write (without it: the bytes), format?: gif|mp4 (the path's extension, else gif; mp4: H.264, which phones and social sites play), frames?: (60; 10–240), seconds?: how long it takes to sew (6; 2–60), hold?: seconds the finished design stays before it starts again (2; 0–10), ppmm?: pixels a millimetre (4; 1–12), background?: \"#rrggbb\" (white), margin?: mm (3; 0–50), view?: trueview|flat} the design sewing itself, stitch by stitch in sewing order as the stitch player shows it, as an animated GIF that loops or an MP4 video (for a website, a listing, a message or a social post) → {path?, dataBase64?, format, bytes, width, height, frames}",
+            "{path?: a .gif or .mp4 file to write (without it: the bytes), format?: gif|mp4 (the path's extension, else gif; mp4: H.264, which phones and social sites play), frames?: (60; 10–240), seconds?: how long it takes to sew (6; 2–60), hold?: seconds the finished design stays before it starts again (2; 0–10), ppmm?: pixels a millimetre (4; 1–12), aspect?: asis|vertical|square (asis; vertical: 720 × 1280 for Reels and Shorts, square: 720 × 720; the design is scaled to fit and centred, so ppmm is not used), background?: \"#rrggbb\" (white), margin?: mm (3; 0–50), view?: trueview|flat} the design sewing itself, stitch by stitch in sewing order as the stitch player shows it, as an animated GIF that loops or an MP4 video (for a website, a listing, a message or a social post) → {path?, dataBase64?, format, bytes, width, height, frames}",
             has_doc,
             export_animation
         ),
@@ -114,6 +114,14 @@ fn stitch(img: &mut image::RgbaImage, a: (f64, f64), b: (f64, f64), half: f64, c
     }
 }
 
+/// `img` in the middle of a `width` × `height` picture of `background`.
+fn centred(img: &image::RgbaImage, width: u32, height: u32, background: [u8; 4]) -> image::RgbaImage {
+    let mut out = image::RgbaImage::from_pixel(width, height, image::Rgba(background));
+    let (x, y) = ((i64::from(width) - i64::from(img.width())) / 2, (i64::from(height) - i64::from(img.height())) / 2);
+    image::imageops::overlay(&mut out, img, x, y);
+    out
+}
+
 /// The pattern drawn at `ppmm` pixels a millimetre with `margin` mm round it.
 fn render(pattern: &sf_core::Pattern, ppmm: f64, margin: f64, background: [u8; 4], flat: bool) -> std::result::Result<image::RgbaImage, String> {
     render_frames(pattern, ppmm, margin, background, flat, usize::MAX, &mut |_| Ok(()))
@@ -180,6 +188,9 @@ fn render_frames(
     Ok(img)
 }
 
+/// The largest scale a design is drawn at to fill a fixed-shape animation (pixels a millimetre).
+const MAX_FIT_PPMM: f64 = 20.0;
+
 /// The most pixels an animation's frames hold together.
 const MAX_ANIMATION_PIXELS: u64 = 400_000_000;
 
@@ -210,13 +221,23 @@ fn export_animation(s: &mut Session, p: &Value) -> Result<Value> {
         "flat" => true,
         _ => return Err(bad(CMD, "`view` is trueview or flat")),
     };
+    // a fixed picture size, or none for the design's own shape
+    let canvas: Option<(u32, u32)> = match str_param(p, "aspect").unwrap_or("asis") {
+        "asis" => None,
+        "vertical" => Some((720, 1280)),
+        "square" => Some((720, 720)),
+        _ => return Err(bad(CMD, "`aspect` is asis, vertical or square")),
+    };
     let plan = s.embroidery_plan().ok_or_else(|| bad(CMD, "no document"))?;
     if plan.is_empty() {
         return Err(bad(CMD, "nothing is stitched yet: give objects a stitch type first"));
     }
     let pattern = plan.pattern();
     let b = pattern.bounds();
-    let px = ((b.width() + 2.0 * margin) * ppmm).ceil() * ((b.height() + 2.0 * margin) * ppmm).ceil();
+    let (mm_w, mm_h) = (b.width() + 2.0 * margin, b.height() + 2.0 * margin);
+    // a fixed shape: the design and its margin as large as fits
+    let ppmm = canvas.map_or(ppmm, |(w, h)| (f64::from(w) / mm_w).min(f64::from(h) / mm_h).min(MAX_FIT_PPMM));
+    let px = canvas.map_or_else(|| (mm_w * ppmm).ceil() * (mm_h * ppmm).ceil(), |(w, h)| f64::from(w) * f64::from(h));
     if !px.is_finite() || px * frames as f64 > MAX_ANIMATION_PIXELS as f64 {
         return Err(bad(CMD, "the animation would be too large: lower ppmm or frames"));
     }
@@ -240,15 +261,14 @@ fn export_animation(s: &mut Session, p: &Value) -> Result<Value> {
         // the picture in whole 16-pixel macroblocks, the design in the middle
         let mut add = |img: &image::RgbaImage, ms: u32| -> std::result::Result<(), String> {
             count += 1;
-            let (w, h) = (img.width().div_ceil(16) * 16, img.height().div_ceil(16) * 16);
-            let mut padded = image::RgbaImage::from_pixel(w, h, image::Rgba(background));
-            image::imageops::overlay(&mut padded, img, i64::from((w - img.width()) / 2), i64::from((h - img.height()) / 2));
-            video.frame(&padded, ms)
+            let (w, h) = canvas.unwrap_or_else(|| (img.width().div_ceil(16) * 16, img.height().div_ceil(16) * 16));
+            video.frame(&centred(img, w, h, background), ms)
         };
         let done = render_frames(pattern, ppmm, margin, background, flat, every, &mut |img| add(img, frame_ms)).map_err(|e| bad(CMD, e))?;
         add(&done, hold_ms).map_err(EngineError::Other)?;
         bytes = video.finish().map_err(EngineError::Other)?;
-        (done.width().div_ceil(16) * 16, done.height().div_ceil(16) * 16, count)
+        let (w, h) = canvas.unwrap_or_else(|| (done.width().div_ceil(16) * 16, done.height().div_ceil(16) * 16));
+        (w, h, count)
     } else {
         let delay = Delay::from_numer_denom_ms(frame_ms, 1);
         let mut enc = GifEncoder::new_with_speed(&mut bytes, 10);
@@ -256,11 +276,13 @@ fn export_animation(s: &mut Session, p: &Value) -> Result<Value> {
         let mut count = 0usize;
         let mut add = |img: &image::RgbaImage, delay: Delay| -> std::result::Result<(), String> {
             count += 1;
-            enc.encode_frame(Frame::from_parts(img.clone(), 0, 0, delay)).map_err(|e| format!("GIF encoding failed: {e}"))
+            let picture = canvas.map_or_else(|| img.clone(), |(w, h)| centred(img, w, h, background));
+            enc.encode_frame(Frame::from_parts(picture, 0, 0, delay)).map_err(|e| format!("GIF encoding failed: {e}"))
         };
         let done = render_frames(pattern, ppmm, margin, background, flat, every, &mut |img| add(img, delay)).map_err(|e| bad(CMD, e))?;
         add(&done, Delay::from_numer_denom_ms(hold_ms, 1)).map_err(EngineError::Other)?;
-        (done.width(), done.height(), count)
+        let (w, h) = canvas.unwrap_or_else(|| (done.width(), done.height()));
+        (w, h, count)
     };
     let mut r = json!({ "format": format, "bytes": bytes.len(), "width": width, "height": height, "frames": count });
     match path {
@@ -394,6 +416,31 @@ fn print_view(s: &mut Session, p: &Value) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_vertical_or_square_animation_centres_the_design_on_a_fixed_picture() {
+        let mut s = Session::new();
+        s.execute("embroidery.sample", &json!({"id": "heart-patch"})).unwrap();
+        for (aspect, size) in [("vertical", (720, 1280)), ("square", (720, 720))] {
+            let r = s.execute("embroidery.exportAnimation", &json!({"frames": 10, "aspect": aspect})).unwrap();
+            assert_eq!((r["width"].as_u64().unwrap(), r["height"].as_u64().unwrap()), size, "{aspect}");
+            let bytes = vectorcraft_format::base64_decode(r["dataBase64"].as_str().unwrap()).unwrap();
+            let dec = image::codecs::gif::GifDecoder::new(std::io::Cursor::new(&bytes)).unwrap();
+            let all: Vec<_> = image::AnimationDecoder::into_frames(dec).collect_frames().unwrap();
+            let last = all.last().unwrap().buffer();
+            assert_eq!(u64::from(last.width()), size.0);
+            // the sewn thread sits in the middle: equal space left and right, above and below
+            let ink: Vec<_> = last.enumerate_pixels().filter(|(_, _, p)| p.0[0] < 200 || p.0[1] < 200 || p.0[2] < 200).collect();
+            let (left, right) = (ink.iter().map(|p| p.0).min().unwrap(), ink.iter().map(|p| p.0).max().unwrap());
+            let (top, bottom) = (ink.iter().map(|p| p.1).min().unwrap(), ink.iter().map(|p| p.1).max().unwrap());
+            assert!(left.abs_diff(last.width() - 1 - right) <= 12, "{aspect} {left} {right}");
+            assert!(top.abs_diff(last.height() - 1 - bottom) <= 12, "{aspect} {top} {bottom}");
+            assert!(right - left > last.width() / 2, "it fills the picture: {aspect}");
+        }
+        let r = s.execute("embroidery.exportAnimation", &json!({"frames": 10, "aspect": "vertical", "format": "mp4"})).unwrap();
+        assert_eq!((r["width"].as_u64(), r["height"].as_u64()), (Some(720), Some(1280)));
+        assert!(s.execute("embroidery.exportAnimation", &json!({"aspect": "wide"})).is_err());
+    }
 
     #[test]
     fn the_animation_sews_the_design_frame_by_frame_and_loops() {
