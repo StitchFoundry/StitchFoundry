@@ -363,6 +363,11 @@ fn cache_key(obj: &EmbObject, settings: &DesignSettings, entry_hint: Option<Poin
     h.finish()
 }
 
+/// Most pieces one long stitch or jump is split into (#355): past it the pieces
+/// are longer than the limit, but a segment kilometres long can't ask for
+/// millions of records and run the app out of memory.
+pub(crate) const MAX_SPLIT_PIECES: usize = 10_000;
+
 /// Streams records into a pattern while enforcing machine limits.
 struct Emitter<'a> {
     p: Pattern,
@@ -394,7 +399,7 @@ impl Emitter<'_> {
             }
             let max = self.s.max_stitch.max(1.0);
             if d > max {
-                let k = (d / max).ceil() as usize;
+                let k = ((d / max).ceil() as usize).min(MAX_SPLIT_PIECES);
                 let from = prev.pos();
                 for m in 1..k {
                     self.p.add(from.lerp(q, m as f64 / k as f64), Cmd::Stitch);
@@ -416,7 +421,7 @@ impl Emitter<'_> {
             return;
         }
         let max = self.s.max_jump.max(1.0);
-        let k = ((d / max).ceil() as usize).max(1);
+        let k = ((d / max).ceil() as usize).clamp(1, MAX_SPLIT_PIECES);
         for m in 1..=k {
             self.p.add(from.lerp(q, m as f64 / k as f64), Cmd::Jump);
         }
@@ -830,6 +835,28 @@ mod tests {
             2,
         );
         d
+    }
+
+    #[test]
+    fn far_apart_stitches_split_into_capped_pieces() {
+        // #355: manual stitches about 2.8 km apart used to split into ~640k records
+        let far = 1.0e6;
+        let mut d = Design::new();
+        let stitches = vec![
+            Stitch::at(Point::new(-far, -far), Cmd::Stitch),
+            Stitch::at(Point::new(far, far), Cmd::Stitch),
+            Stitch::at(Point::new(-far, -far), Cmd::Stitch),
+        ];
+        d.add(ObjectKind::Stitches(StitchBlock { stitches }), 0);
+        d.add(
+            ObjectKind::Run(RunObject {
+                path: Contour::new(vec![Node::corner(Point::new(far, -far)), Node::corner(Point::new(far, -far + 5.0))], false),
+                params: RunParams::default(),
+            }),
+            0,
+        );
+        let built = build(&d);
+        assert!(built.pattern.stitches.len() <= 4 * (MAX_SPLIT_PIECES + 50), "{} records", built.pattern.stitches.len());
     }
 
     #[test]

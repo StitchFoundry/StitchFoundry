@@ -74,7 +74,7 @@ impl Out {
         if let Some(from) = self.pos() {
             let d = from.distance(p);
             if d > max {
-                let k = (d / max).ceil() as usize;
+                let k = ((d / max).ceil() as usize).min(super::MAX_SPLIT_PIECES);
                 for m in 1..k {
                     self.jump(from.lerp(p, m as f64 / k as f64));
                 }
@@ -91,7 +91,7 @@ impl Out {
             return;
         };
         let d = from.distance(p);
-        let n = ((d / step.max(0.1)).ceil() as usize).max(1);
+        let n = ((d / step.max(0.1)).ceil() as usize).clamp(1, super::MAX_SPLIT_PIECES);
         for k in 1..=n {
             self.stitch(from.lerp(p, k as f64 / n as f64));
         }
