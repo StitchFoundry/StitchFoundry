@@ -9,7 +9,7 @@ use super::{CommandSpec, EngineError, Result, Session, bad, cmd, has_doc, str_pa
 /// Whether the credit is drawn when `footer` isn't given (the issue: on by default).
 const CREDIT_DEFAULT: bool = true;
 /// The plain product URL (no tracking parameters).
-const PRODUCT_URL: &str = "https://github.com/StitchFoundry/StitchFoundry";
+const PRODUCT_URL: &str = "https://stitchfoundry.app";
 const PRODUCT_NAME: &str = "StitchFoundry";
 const WIDTH: u32 = 1080;
 /// Space round the design, and under it for the credit.
