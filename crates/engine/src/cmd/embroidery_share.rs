@@ -138,7 +138,7 @@ fn export_share_image(s: &mut Session, p: &Value) -> Result<Value> {
     let bottom = if footer { FOOTER_BAND } else { PAD };
     let (box_w, box_h) = (f64::from(WIDTH - 2 * PAD), f64::from(height - PAD - bottom));
     let b = plan.pattern().bounds();
-    let ppmm = (box_w / b.width().max(0.1)).min(box_h / b.height().max(0.1)).clamp(1.0, 40.0);
+    let ppmm = (box_w / b.width().max(0.1)).min(box_h / b.height().max(0.1)).min(40.0);
     let design = super::embroidery_image::render(plan.pattern(), ppmm, 0.0, [255, 255, 255, 255], flat).map_err(|e| bad(CMD, e))?;
     let mut img = image::RgbaImage::from_pixel(WIDTH, height, image::Rgba([255, 255, 255, 255]));
     let x = i64::from(PAD) + (box_w as i64 - i64::from(design.width())) / 2;
@@ -203,6 +203,18 @@ mod tests {
         for bad in [json!({"size": "wide"}), json!({"footer": "yes"}), json!({"url": ""}), json!({"view": "x"})] {
             assert!(s.execute("embroidery.exportShareImage", &bad).is_err(), "{bad}");
         }
+    }
+
+    /// A design wider than the box is drawn under 1 px/mm, not cut off at the sides.
+    #[test]
+    fn a_very_wide_design_is_shrunk_to_fit() {
+        let mut s = Session::new();
+        s.execute("shape.rectangle", &json!({"x": 0, "y": 0, "width": 6000, "height": 300})).unwrap();
+        s.execute("embroidery.setObject", &json!({"kind": "run"})).unwrap();
+        let img = decode(&s.execute("embroidery.exportShareImage", &json!({"footer": false})).unwrap());
+        let white = [255, 255, 255, 255];
+        assert!(img.enumerate_pixels().all(|(x, _, p)| (PAD - 2..=WIDTH - PAD + 2).contains(&x) || p.0 == white));
+        assert!(img.pixels().any(|p| p.0 != white));
     }
 
     #[test]

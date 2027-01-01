@@ -18,6 +18,7 @@ pub const RECORDED: &[&str] = &[
     "embroidery.multiHoop",
     "embroidery.library.convert",
     "embroidery.exportImage",
+    "embroidery.exportShareImage",
 ];
 
 pub fn specs() -> Vec<CommandSpec> {
