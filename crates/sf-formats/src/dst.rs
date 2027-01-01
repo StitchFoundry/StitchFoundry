@@ -278,6 +278,26 @@ pub(crate) fn sniff(bytes: &[u8]) -> bool {
 mod tests {
     use super::*;
 
+    /// `changes` colour changes, each after one stitch, then the end record.
+    fn many_colors(changes: usize) -> Vec<u8> {
+        let mut body = Vec::new();
+        for _ in 0..changes {
+            body.extend_from_slice(&[0x01, 0x00, 0x03, 0x00, 0x00, 0xC3]);
+        }
+        body.extend_from_slice(&[0x01, 0x00, 0x03, 0x00, 0x00, 0xF3]);
+        body
+    }
+
+    #[test]
+    fn too_many_color_changes_are_refused() {
+        use crate::plan::MAX_COLOR_CHANGES;
+        let p = read_records(&many_colors(MAX_COLOR_CHANGES), String::new()).unwrap();
+        assert_eq!(p.count(Cmd::ColorChange), MAX_COLOR_CHANGES);
+        assert_eq!(p.threads.len(), MAX_COLOR_CHANGES + 1);
+        let err = read_records(&many_colors(MAX_COLOR_CHANGES + 1), String::new()).unwrap_err();
+        assert!(matches!(&err, FormatError::Invalid(m) if m.contains("colour changes")), "{err:?}");
+    }
+
     #[test]
     fn ternary_round_trips_every_step() {
         for dx in -MAX_STEP..=MAX_STEP {
