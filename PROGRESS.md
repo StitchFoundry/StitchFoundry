@@ -89,3 +89,4 @@
 - Fix #349: `ai_eval.rs` divides by the `NonZeroU64` directly, so `cargo xtask ci` passes clippy on Rust 1.100 as well as CI's pinned 1.97.
 - 2026-12-31 nightly sweep: no reports to triage; fmt + clippy clean on main; cargo audit: serde_json (#335) plus new tiny_http, zbus and zvariant advisories (reported to the owner privately). Filed #355 and #356; two cloud-service findings kept private for the owner.
 - Fix #355: a long stitch, jump or straight run is split into at most `MAX_SPLIT_PIECES` (10,000) pieces, so manual stitches kilometres apart can't ask for millions of records.
+- 2027-01-01, issue 219 (slice 1): `embroidery.exportShareImage` saves the finished design at 1080×1080 or 1080×1350 with a "Made with StitchFoundry" credit (`footer: false` to leave it out). Control channel and MCP only, no menu item. Not done: menu item, Settings switch for the credit, copy to clipboard, UTM flag.

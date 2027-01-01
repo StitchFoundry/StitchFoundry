@@ -1522,6 +1522,12 @@ display shows them (`view: flat` for flat colour), and writes a PNG: for a websi
 catalogue. `ppmm` sets the pixels a millimetre (10; up to 40 for print), `background` white, a
 colour or `transparent`, `margin` the mm round the design (3).
 
+**Share image** (`embroidery.exportShareImage {path?, size?, footer?, url?, view?}`) draws the
+finished design centred on white at 1080 × 1080 (`size: square`) or 1080 × 1350 (`portrait`), with a
+small "Made with StitchFoundry" line and link under it (`footer: false` leaves it out). It is
+offline and uploads nothing. It has no menu item yet: it is reached over the control channel and
+MCP.
+
 **Sew-out Animation GIF** (the same menu, or **Save as Animation…** under the stitch player;
 `embroidery.exportAnimation {path?, frames?, seconds?, hold?, ppmm?, background?, margin?, view?}`)
 writes the design sewing itself, stitch by stitch in sewing order as the stitch player shows it, as
