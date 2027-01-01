@@ -209,8 +209,9 @@ mod tests {
     #[test]
     fn a_very_wide_design_is_shrunk_to_fit() {
         let mut s = Session::new();
+        s.execute("file.new", &json!({})).unwrap();
         s.execute("shape.rectangle", &json!({"x": 0, "y": 0, "width": 6000, "height": 300})).unwrap();
-        s.execute("embroidery.setObject", &json!({"kind": "run"})).unwrap();
+        s.execute("embroidery.set", &json!({"type": "fill"})).unwrap();
         let img = decode(&s.execute("embroidery.exportShareImage", &json!({"footer": false})).unwrap());
         let white = [255, 255, 255, 255];
         assert!(img.enumerate_pixels().all(|(x, _, p)| (PAD - 2..=WIDTH - PAD + 2).contains(&x) || p.0 == white));
