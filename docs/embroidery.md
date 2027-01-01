@@ -2338,6 +2338,7 @@ a design; export machine files with **Export Machine File**.
   dark reds. How each writer is checked: [`format-verification.md`](format-verification.md).
 - Opening or placing a machine file turns each thread into a path of **Manual** stitches (one
   subpath per run between trims), which you can edit, move, scale and recolour.
+  A machine file with more than 10,000 colour changes is refused as invalid.
 - **Embroidery › Convert Stitches to Objects** (`embroidery.stitchesToObjects {ids?}`) then
   recognises those stitches from the way the needle moves: where it swings from side to side
   stitch after stitch it is a satin column (its two sides become the column's rails, with stitch

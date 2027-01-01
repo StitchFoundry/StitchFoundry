@@ -9,6 +9,10 @@ use sf_core::{Cmd, Pattern, Stitch, Thread};
 /// Readers refuse files that decode to more records than this.
 pub(crate) const MAX_RECORDS: usize = 5_000_000;
 
+/// Most colour changes a reader accepts, like the colour tables of the JEF and
+/// XXX readers: each one becomes a thread and a layer of the opened design.
+pub(crate) const MAX_COLOR_CHANGES: usize = 10_000;
+
 /// One machine record in file units, absolute.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Rec {
@@ -361,11 +365,13 @@ pub(crate) struct Decoder {
     x: i64,
     y: i64,
     out: Vec<Stitch>,
+    /// Colour change records in `out`.
+    color_changes: usize,
 }
 
 impl Decoder {
     pub fn new(units_per_mm: f64, y_up: bool) -> Self {
-        Decoder { units_per_mm, y_up, x: 0, y: 0, out: Vec::new() }
+        Decoder { units_per_mm, y_up, x: 0, y: 0, out: Vec::new(), color_changes: 0 }
     }
 
     fn push(&mut self, cmd: Cmd) -> Result<(), FormatError> {
@@ -406,13 +412,22 @@ impl Decoder {
     }
 
     /// A command record (trim, stop, colour change) at the current position.
+    /// More than [`MAX_COLOR_CHANGES`] colour changes refuse the file.
     pub fn command(&mut self, cmd: Cmd) -> Result<(), FormatError> {
+        if cmd == Cmd::ColorChange {
+            if self.color_changes >= MAX_COLOR_CHANGES {
+                return Err(FormatError::Invalid(format!("more than {MAX_COLOR_CHANGES} colour changes")));
+            }
+            self.push(cmd)?;
+            self.color_changes += 1;
+            return Ok(());
+        }
         self.push(cmd)
     }
 
     /// Number of colour changes so far.
     pub fn color_changes(&self) -> usize {
-        self.out.iter().filter(|s| s.cmd == Cmd::ColorChange).count()
+        self.color_changes
     }
 
     /// The finished pattern: one end record appended, exactly one thread per

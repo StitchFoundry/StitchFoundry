@@ -205,9 +205,16 @@ impl Pattern {
     /// (filling from the generic palette).
     pub fn fill_missing_threads(&mut self) {
         let need = self.count(Cmd::ColorChange) + 1;
+        if self.threads.len() >= need {
+            return;
+        }
+        // Built once: `thread()` would rebuild the chart for every missing thread.
+        let generic = generic_chart();
         while self.threads.len() < need {
-            let t = self.thread(self.threads.len());
-            self.threads.push(t);
+            let Some(t) = generic.threads.get(self.threads.len() % generic.threads.len().max(1)) else {
+                break;
+            };
+            self.threads.push(t.clone());
         }
     }
 }
