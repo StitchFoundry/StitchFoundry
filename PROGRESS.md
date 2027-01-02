@@ -91,3 +91,4 @@
 - Fix #355: a long stitch, jump or straight run is split into at most `MAX_SPLIT_PIECES` (10,000) pieces, so manual stitches kilometres apart can't ask for millions of records.
 - 2027-01-01 nightly sweep: no reports to triage; fmt, clippy and workspace tests green (106 suites); cargo audit: serde_json (#335), tiny_http, zbus, zvariant (reported to the owner privately). Fix PR for #356.
 - Fix #356: machine-file readers refuse a file with more than 10,000 colour changes (`plan::MAX_COLOR_CHANGES`), and `fill_missing_threads` builds the generic chart once instead of once per thread.
+- 2026-11-25, issue 237 (slice: offline switch): Help › Stay Offline (No Update Checks) (`ui.checkForUpdates {offline}`) and the `DO_NOT_TRACK` environment variable stop the daily and the manual update check; the manual one says it is off. Translations in 22 of 24 complete-menus languages (ca and tr have no update strings yet). Refs #237.
